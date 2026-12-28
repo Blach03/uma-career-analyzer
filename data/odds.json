@@ -1,0 +1,14 @@
+{
+  "_opis": "Szanse zdarzeń. 'a','b' = wcześniejsze dane (sukcesy, porażki); do tego dochodzą zliczenia z zapisanych karier. Źródła: knowledge/model_ev.md.",
+  "goddess_event": {"a": 18, "b": 22, "src": "kamigame 18/40; umareference 40%; umasim 40%"},
+  "unlock_low": {"a": 1.1, "b": 18.9, "src": "komentarz graczy: ok. 5-6% na turę przy bondzie < 60"},
+  "unlock_high": {"a": 4.8, "b": 15.2, "src": "komentarz graczy: ok. 24% na turę przy bondzie >= 60"},
+  "double_idle": {"a": 8, "b": 32, "src": "umasim 20% (odpoczynek, wyjście, zwykły wyścig)"},
+  "double_wit": {"a": 9, "b": 11, "src": "umasim 45% (friendship na Wit)"},
+  "passion_len": {"3": 6, "4": 2, "5": 1, "6": 1, "src": "umasim; kamigame: 2-6 tur. Liczone razem z turą zdobycia"},
+  "passion_extend": 0.2,
+  "rest": {"70": 0.25, "50": 0.625, "30": 0.10, "30bad": 0.025},
+  "chain_rate": 0.22,
+  "chara_rate": 0.25,
+  "mood_down": 0.05
+}
