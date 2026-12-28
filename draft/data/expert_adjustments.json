@@ -1,0 +1,321 @@
+[
+ {
+  "uma": "Oguri Cap (Christmas)",
+  "when": {
+   "distance_min": 2000,
+   "distance_max": 2300
+  },
+  "bonus": 0.15,
+  "reason": "Triple 7s (777 m do mety) odpala Festive Miracle w idealnym momencie na 2000-2300 m",
+  "source": "Excel (SLS cheat sheet), uma.guide CM12/CM15/CM19"
+ },
+ {
+  "uma": "Oguri Cap (Christmas)",
+  "when": {
+   "distance_type": [
+    "Medium",
+    "Long"
+   ]
+  },
+  "bonus": 0.06,
+  "reason": "Festive Miracle (speed+accel+recovery) – dominujący koń wielu CM na Medium",
+  "source": "uma.guide CM15/CM17/CM19"
+ },
+ {
+  "uma": "Maruzensky (Summer)",
+  "when": {
+   "distance_min": 2000,
+   "distance_max": 2200
+  },
+  "bonus": 0.06,
+  "reason": "Triple 7s odpala unikat z carryoverem na 2000-2200",
+  "source": "Excel"
+ },
+ {
+  "uma": "Kitasan Black",
+  "when": {
+   "distance_type": [
+    "Long"
+   ]
+  },
+  "bonus": 0.1,
+  "reason": "Victory Cheer! – główny accel Frontów na długich torach z backstretchem w late-race",
+  "source": "uma.guide CM11"
+ },
+ {
+  "uma": "Narita Taishin",
+  "when": {
+   "distance_type": [
+    "Long",
+    "Medium"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "jedyna z Encroaching Shadow (accel na prostej) + late velocity unique",
+  "source": "uma.guide CM11/CM23"
+ },
+ {
+  "uma": "Taiki Shuttle (Camping)",
+  "when": {
+   "distance_type": [
+    "Mile"
+   ]
+  },
+  "bonus": 0.08,
+  "reason": "wrodzone Mile Maven, Neck and Neck, Pace Chaser Corners, Mile Corners",
+  "source": "uma.guide CM18"
+ },
+ {
+  "uma": "Fine Motion (Wedding)",
+  "when": {
+   "distance_type": [
+    "Mile"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "łatwa w treningu dzięki milowym skillom",
+  "source": "uma.guide CM18"
+ },
+ {
+  "uma": "Nishino Flower",
+  "when": {
+   "distance_type": [
+    "Mile",
+    "Sprint"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "Budding Blossom + milowe/sprinterskie skille, łatwa do zbudowania",
+  "source": "uma.guide CM16/CM18"
+ },
+ {
+  "uma": "Taiki Shuttle",
+  "when": {
+   "distance_type": [
+    "Mile",
+    "Sprint"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "Shooting for Victory! + Mile Maven, najczęstszy Pace Chaser na sprintach",
+  "source": "uma.guide CM16"
+ },
+ {
+  "uma": "Mejiro Dober (Camping)",
+  "when": {
+   "track": [
+    "Hanshin 1600 Turf (Outer)"
+   ]
+  },
+  "bonus": 0.08,
+  "reason": "prawie gwarantowany speed carryover → Leap Forward",
+  "source": "uma.guide CM18"
+ },
+ {
+  "uma": "Narita Taishin",
+  "when": {
+   "track": [
+    "Hanshin 1600 Turf (Outer)"
+   ]
+  },
+  "bonus": 0.08,
+  "reason": "prawie gwarantowany speed carryover → Leap Forward",
+  "source": "uma.guide CM18"
+ },
+ {
+  "uma": "Copano Rickey",
+  "when": {
+   "surface": [
+    "Dirt"
+   ]
+  },
+  "bonus": 0.1,
+  "reason": "Luck Runs My Way – gwarantowany mid-race boost, najbardziej konsekwentny Front na dirt",
+  "source": "uma.guide CM22"
+ },
+ {
+  "uma": "Smart Falcon",
+  "when": {
+   "surface": [
+    "Dirt"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "mid-race unique, mocna na dirt (CM10/CM17)",
+  "source": "uma.guide CM10/CM17"
+ },
+ {
+  "uma": "Agnes Digital",
+  "when": {
+   "surface": [
+    "Dirt"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "A na dirt, late-race velocity; jedyna sensowna Late na dirt mile",
+  "source": "uma.guide CM10/CM22"
+ },
+ {
+  "uma": "Inari One",
+  "when": {
+   "surface": [
+    "Dirt"
+   ]
+  },
+  "bonus": 0.04,
+  "reason": "A dirt, łatwa opcja na Oi 2000",
+  "source": "uma.guide CM17"
+ },
+ {
+  "uma": "El Condor Pasa",
+  "when": {
+   "track": [
+    "Chukyo 1200 Turf",
+    "Tokyo 1600 Dirt"
+   ]
+  },
+  "bonus": 0.06,
+  "reason": "unikat = accel na starcie final straight, który tu pokrywa się z late-race",
+  "source": "uma.guide CM9/CM10"
+ },
+ {
+  "uma": "Kitasan Black (New Year)",
+  "when": {
+   "track": [
+    "Nakayama 2000 Turf (Inner)"
+   ]
+  },
+  "bonus": 0.06,
+  "reason": "największe zagrożenie CM23; mocna nawet bez Angling",
+  "source": "uma.guide CM23"
+ },
+ {
+  "uma": "Ines Fujin",
+  "when": {
+   "track": [
+    "Nakayama 2000 Turf (Inner)"
+   ]
+  },
+  "bonus": 0.04,
+  "reason": "polecany Front CM23 (uphill na finiszu)",
+  "source": "uma.guide CM23"
+ },
+ {
+  "uma": "Tokai Teio",
+  "when": {
+   "track": [
+    "Nakayama 2000 Turf (Inner)"
+   ]
+  },
+  "bonus": 0.04,
+  "reason": "polecany Pace CM23",
+  "source": "uma.guide CM23"
+ },
+ {
+  "uma": "Mr. C.B.",
+  "when": {
+   "track": [
+    "Nakayama 2000 Turf (Inner)"
+   ]
+  },
+  "bonus": 0.04,
+  "reason": "polecany End Closer CM23",
+  "source": "uma.guide CM23"
+ },
+ {
+  "uma": "T.M. Opera O (New Year)",
+  "when": {
+   "track": [
+    "Nakayama 2500 Turf (Inner)"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "mocny late-race kit + leczenie",
+  "source": "uma.guide CM20"
+ },
+ {
+  "uma": "Mejiro McQueen (Summer)",
+  "when": {
+   "track": [
+    "Nakayama 2500 Turf (Inner)"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "mid-race velocity/healing unique pomaga dogonić",
+  "source": "uma.guide CM20"
+ },
+ {
+  "uma": "Rice Shower (Halloween)",
+  "when": {
+   "track": [
+    "Nakayama 2500 Turf (Inner)"
+   ]
+  },
+  "bonus": 0.05,
+  "reason": "healing unique",
+  "source": "uma.guide CM20"
+ },
+ {
+  "uma": "Tamamo Cross",
+  "when": {
+   "track": [
+    "Kyoto 2200 Turf (Outer)"
+   ]
+  },
+  "bonus": 0.04,
+  "reason": "Pace, który może walczyć o 1. miejsce pod Angling",
+  "source": "uma.guide CM19"
+ },
+ {
+  "uma": "Meisho Doto (Halloween)",
+  "when": {
+   "distance_type": [
+    "Medium"
+   ]
+  },
+  "bonus": 0.03,
+  "reason": "mocna w late race; częsty pick w drafcie",
+  "source": "uma.guide CM19/CM23, drafter stats"
+ },
+ {
+  "uma": "Satono Diamond (New Year)",
+  "when": {
+   "distance_type": [
+    "Long"
+   ]
+  },
+  "bonus": 0.08,
+  "reason": "Long specialist (Long A, Medium A); Rain Cloud Bolt (mid-race speed+recovery) + Late Surger Straightaways/Claw Forward/Stamina Siphon; top-2 wynik w meczu na torach Long",
+  "source": "użytkownik, 2026-12-16"
+ },
+ {
+  "uma": "Ines Fujin (Valentine)",
+  "when": {
+   "distance_type": [
+    "Mile",
+    "Medium"
+   ],
+   "surface": [
+    "Turf"
+   ]
+  },
+  "bonus": 0.06,
+  "reason": "Opinia gracza: bardzo silna all-round (Front A, Mile A, Medium A); S3: 6.70 pkt/GP, 60% wygranych, 47 gier, obecna w 94% draftów (1. pick w meczu 17.12, zvetowana). Evo Slick Serving (Front: speed 0.35 + accel 0.2) i evo 'Order Up!' (efekt startowy) nie są w pełni wyceniane przez model.",
+  "source": "użytkownik + drafter.uma.guide S3"
+ },
+ {
+  "uma": "Daitaku Helios",
+  "when": {
+   "distance_type": [
+    "Mile",
+    "Medium"
+   ],
+   "surface": [
+    "Turf"
+   ]
+  },
+  "bonus": 0.06,
+  "reason": "Mecz 19.12: jako Pace wygrała 3 z 4 wyścigów (Chukyo 2200, Kyoto 1800 outer, Fukushima 1800) z kompletem skilli specjalisty - wygrała też medium mimo Medium B. Unikat (0.25 speed, 6s x dystans/1000, losowa faza 2. połowy, order_rate<=50) i evo mile (0.49-0.56) są wyceniane ostrożnie (timing losowy 0.35). Jedna próbka, silny wpływ treningu; S3: 3.37 pkt/GP, 56% wygranych, 27 gier.",
+  "source": "użytkownik (mecz 19.12.2026) + drafter.uma.guide S3"
+ }
+]

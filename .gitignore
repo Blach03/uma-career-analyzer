@@ -1,4 +1,6 @@
 __pycache__/
 *.pyc
-reports/
-stan*.json
+.claude/settings.local.json
+**/.claude/settings.local.json
+career/reports/
+career/stan*.json

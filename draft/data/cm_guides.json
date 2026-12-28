@@ -1,0 +1,145 @@
+[
+ {
+  "tracks": ["Chukyo 1200 Turf"], "cm": ["CM9", "CM21"],
+  "style_adj": {"Pace": 0.03, "Late": -0.03},
+  "inherit_adj": [
+   {"skill": "Victoria por plancha ☆", "mult": 1.25, "reason": "natychmiastowy accel Pace na tym torze"},
+   {"skill": "Budding Blossom", "mult": 1.25, "reason": "natychmiastowy accel Pace"},
+   {"skill": "Louder! Tracen Cheer!", "mult": 1.2, "styles": ["End", "Late"], "reason": "kit End Closera (z Straightaway Spurt)"}
+  ],
+  "stat_targets": {"Speed": 1600, "Stamina": null, "Power": 1200, "Guts": 600, "Wit": 1200},
+  "notes": "Pace najczęstszy; End najtrudniejszy, ale najmocniejszy przy dobrym kicie; Late losowe. Stamina wg kariery (zjazd >800 m).",
+  "source": "uma.guide CM9/CM21 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Nakayama 1200 Turf (Outer)"], "cm": ["CM16"],
+  "style_adj": {"Pace": 0.04, "Late": -0.04, "End": -0.04},
+  "inherit_adj": [
+   {"skill": "Budding Blossom", "mult": 1.25, "reason": "najpewniejszy accel (3./4. miejsce)"},
+   {"skill": "Shooting for Victory!", "mult": 1.25, "reason": "najpewniejszy accel (3./4. miejsce)"}
+  ],
+  "stat_targets": {"Speed": 1300, "Stamina": 400, "Power": 1100, "Guts": 600, "Wit": 1200},
+  "notes": "Pace najsilniejszy; Late/End trudne (Let's Pump wymaga ~6. miejsca).",
+  "source": "uma.guide CM16 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Tokyo 1600 Turf"], "cm": ["CM3", "CM14"],
+  "style_adj": {"Pace": 0.02, "End": 0.03, "Late": -0.03},
+  "inherit_adj": [
+   {"skill": "Budding Blossom", "mult": 1.2, "reason": "nowo grywalny inherit (Nishino Flower)"},
+   {"skill": "Louder! Tracen Cheer!", "mult": 1.2, "reason": "nowo grywalny inherit (King Halo Cheerleader)"}
+  ],
+  "stat_targets": {},
+  "notes": "End mocny dzięki długiej prostej; Front zawsze grywalny; Late ma mało opcji; Guts ważne dla backline (duel).",
+  "source": "uma.guide CM3/CM14 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Hanshin 1600 Turf (Outer)"], "cm": ["CM18"],
+  "style_adj": {"Late": 0.03, "End": 0.03},
+  "inherit_adj": [
+   {"skill": "Red Shift/LP1211-M", "mult": 0.5, "reason": "guide: NIE polecane"},
+   {"skill": "Budding Blossom", "mult": 1.15, "styles": ["Pace", "Late"], "reason": "Pace: łatwiej, może nie odpalić; Late: z Leap Forward"},
+   {"skill": "Angling and Scheming", "mult": 1.15, "styles": ["Front", "Pace"], "reason": "główny accel Frontów, alternatywa Pace"},
+   {"skill": "Let's Pump Some Iron!", "mult": 1.15, "styles": ["Late"], "reason": "kit Late"}
+  ],
+  "stat_targets": {"Speed": 1550, "Stamina": 600, "Power": 1100, "Guts": 600, "Wit": 1100},
+  "notes": "Backline najmocniejszy (prawie gwarantowany speed carryover → Leap Forward). Taiki Shuttle (Camping) i Fine Motion (Wedding) łatwe w treningu.",
+  "source": "uma.guide CM18 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Tokyo 1600 Dirt"], "cm": ["CM10", "CM22"],
+  "style_adj": {"Front": 0.04, "End": 0.02, "Late": -0.05},
+  "inherit_adj": [
+   {"skill": "Angling and Scheming", "mult": 1.15, "reason": "polecany inherit"},
+   {"skill": "Victoria por plancha ☆", "mult": 1.15, "reason": "polecany inherit"},
+   {"skill": "Budding Blossom", "mult": 1.15, "reason": "polecany inherit"},
+   {"skill": "Louder! Tracen Cheer!", "mult": 1.15, "reason": "polecany inherit"},
+   {"skill": "Shooting for Victory!", "mult": 0.8, "reason": "trwa tu 5 s i nakłada się na strefę accela"}
+  ],
+  "stat_targets": {"Speed": 1600, "Stamina": 650, "Power": 1200, "Guts": 600, "Wit": 1000},
+  "notes": "Front najpewniejszy (Copano Rickey); End blisko; Pace łatwy; Late unikać (wyjątek Agnes Digital). Power > Wit.",
+  "source": "uma.guide CM10/CM22 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Nakayama 2000 Turf (Inner)"], "cm": ["CM12", "CM23"],
+  "style_adj": {},
+  "inherit_adj": [
+   {"skill": "Red Shift/LP1211-M", "mult": 0.5, "reason": "guide: final corner i prosta opóźnione → unikać Red Shift"}
+  ],
+  "stat_targets": {"Speed": 1500, "Stamina": 700, "Power": 1200, "Guts": 600, "Wit": 1200},
+  "notes": "Front najbardziej konkurencyjny (Kitasan NY, Ines Fujin, Mihono Bourbon). Białe: Front – Taking the Lead, Pace – Head-On, Late/End – Take the Chance. Uniwersalne accele: Nimble Navigator / No Stopping Me!.",
+  "source": "uma.guide CM12/CM23 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Hanshin 2200 Turf (Inner)"], "cm": ["CM15"],
+  "style_adj": {"Pace": -0.03},
+  "inherit_adj": [
+   {"skill": "Red Shift/LP1211-M", "mult": 0.5, "reason": "guide: unikać Red Shift"},
+   {"skill": "Wherever This Wonder Leads", "mult": 1.25, "reason": "downhill przed late-race daje gwarantowany carryover (Mejiro Dober Camping)"}
+  ],
+  "stat_targets": {"Speed": null, "Stamina": 800, "Power": 1000, "Guts": 600, "Wit": 1100},
+  "notes": "Oguri Cap (Christmas) dominuje; Pace poza nią niepolecany (brak pewnych acceli); Front konkurencyjny z pełnym kitem (najłatwiej Mihono Bourbon); End z Uma Stan + Daring Strike. NIE dziedziczyć Festive Miracle.",
+  "source": "uma.guide CM15 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Kyoto 2200 Turf (Outer)"], "cm": ["CM19"],
+  "style_adj": {"Pace": 0.04},
+  "inherit_adj": [
+   {"skill": "Red Shift/LP1211-M", "mult": 0.5, "reason": "guide: unikać Red Shift"},
+   {"skill": "Wherever This Wonder Leads", "mult": 1.15, "reason": "tylko z warstwy dziadków"}
+  ],
+  "stat_targets": {"Speed": 1500, "Stamina": 850, "Power": 1000, "Guts": 600, "Wit": 1000},
+  "notes": "Pace najpewniejszy; Xmas Oguri dominująca; +1 złoty recovery. Dla Pace: Determined Descent / Straight Descent, Solid Strike jako mid-race.",
+  "source": "uma.guide CM19 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Tokyo 2400 Turf"], "cm": ["CM1", "CM13"],
+  "style_adj": {},
+  "inherit_adj": [
+   {"skill": "Red Shift/LP1211-M", "mult": 1.2, "reason": "guide: polecany dla każdego stylu"},
+   {"skill": "The Duty of Dignity Calls", "mult": 0.6, "reason": "nakłada się na strefę accela – mało wartości"}
+  ],
+  "stat_targets": {"Speed": null, "Stamina": 800, "Power": null, "Guts": "wysoko", "Wit": null},
+  "notes": "Dużo acceli → większość koni grywalna; Front słabszy (długi duel), Late/End mogą mieć mniej staminy; + złoty recovery. Accele: Angling, Let's Pump, Moving Past, Nimble Navigator.",
+  "source": "uma.guide CM1/CM13 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Ooi 2000 Dirt"], "cm": ["CM17"],
+  "style_adj": {"Pace": -0.04, "Front": 0.03},
+  "inherit_adj": [],
+  "stat_targets": {"Speed": 1500, "Stamina": 800, "Power": 1000, "Guts": 600, "Wit": 1000},
+  "notes": "Xmas Oguri dominująca (Festive Miracle); Front ma accele; Pace najsłabszy. Stamina 800 + złoty recovery albo 1000 surowej.",
+  "source": "uma.guide CM17 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Nakayama 2500 Turf (Inner)"], "cm": ["CM8", "CM20"],
+  "style_adj": {"Front": 0.02},
+  "inherit_adj": [
+   {"skill": "∴win Q.E.D.", "mult": 1.15, "reason": "guide: polecany dla wszystkich"},
+   {"skill": "Barcarole of Blessings", "mult": 1.15, "reason": "guide: polecany dla wszystkich"},
+   {"skill": "Angling and Scheming", "mult": 1.15, "styles": ["Front"], "reason": "Front: Angling > Break It Down!"},
+   {"skill": "Moving Past, and Beyond", "mult": 1.15, "styles": ["Late", "End"], "reason": "drugi accel Late/End"}
+  ],
+  "stat_targets": {"Speed": 1500, "Stamina": 900, "Power": 1000, "Guts": "600-900", "Wit": 1000},
+  "notes": "Front najsilniejszy, ale dwóch Runaway → Spot Struggle (drenaż HP obu). Accele na backstretchu: Victory Cheer!, Break It Down!, Straightaway Spurt / Encroaching Shadow. Unikać Slick Surge/On Your Left! i Head-On/Neck and Neck. +1 złoty recovery.",
+  "source": "uma.guide CM8/CM20 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Hanshin 3200 Turf (Outer→Inner)"], "cm": ["CM11"],
+  "style_adj": {"End": 0.03, "Pace": -0.03},
+  "inherit_adj": [
+   {"skill": "Victory Cheer!", "mult": 1.15, "styles": ["Front"], "reason": "główny accel Frontów (Kitasan Black)"}
+  ],
+  "stat_targets": {"Speed": null, "Stamina": 1100, "Power": "bardzo ważne", "Guts": 600, "Wit": "ważne"},
+  "notes": "Front: Kitasan Black (Victory Cheer!); Pace: brak mocnego accela; End: Straightaway Spurt pewny. Long Straightaways ◎ > Ramp Up (czas ×3.2). Stamina ~1100 + złoty i biały recovery.",
+  "source": "uma.guide CM11 → knowledge/track_guides.md"
+ },
+ {
+  "tracks": ["Kyoto 3200 Turf (Outer)", "Kyoto 3000 Turf (Outer)"], "cm": ["Tenno Sho Spring / Kikka Sho"],
+  "style_adj": {},
+  "inherit_adj": [],
+  "stat_targets": {"Speed": null, "Stamina": 1100, "Power": null, "Guts": 600, "Wit": null},
+  "notes": "Late-race zaczyna się na backstretchu; analogia do Hanshin 3200 (wartości stat przeniesione z Hanshin 3200 – szacunek, nie z guide'a Kyoto).",
+  "source": "analogia do uma.guide CM11"
+ }
+]

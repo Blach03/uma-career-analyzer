@@ -1,0 +1,269 @@
+[
+ {
+  "name": "Mecz 17.12.2026 (Dirt long when vs No SprintDirt)",
+  "score": "17:25",
+  "tracks": [
+   "Chukyo 1400",
+   "Hakodate 1000",
+   "Hanshin 2400 outer",
+   "Fukushima 1200",
+   "Chukyo 2200",
+   "Chukyo 1600",
+   "Tokyo 2500"
+  ],
+  "note": "Chukyo 1400 i tiebreaker nie pobiegły. Bany: Maruzensky (Summer), Taiki Shuttle (Camping), Mihono Bourbon (Valentine), Seeking the Pearl. Wyścigi 5-6 (Chukyo 1600, Tokyo 2500) skończyły się 0-7 dla drużyny z Fuji Kiseki/Mejiro Ardan. Wyniki drużynowe wyścigów: 5-2, 4-3, 2-5, 6-1, 0-7, 0-7.",
+  "styles": {
+   "Kitasan Black (New Year)": "Front",
+   "Sakura Chiyono O": "Pace",
+   "Mr. C.B.": "End",
+   "Nishino Flower": "Pace",
+   "King Halo (Cheerleader)": "Late",
+   "Fuji Kiseki": "Pace",
+   "Mejiro Ardan": "Pace",
+   "Air Groove (Wedding)": "Pace",
+   "Seiun Sky": "Front",
+   "Oguri Cap": "Pace"
+  },
+  "points": {
+   "Kitasan Black (New Year)": 6,
+   "Sakura Chiyono O": 4,
+   "Mr. C.B.": 4,
+   "Nishino Flower": 2,
+   "King Halo (Cheerleader)": 1,
+   "Fuji Kiseki": 10,
+   "Mejiro Ardan": 7,
+   "Air Groove (Wedding)": 4,
+   "Seiun Sky": 2,
+   "Oguri Cap": 2
+  },
+  "races": [
+   {
+    "track": "Hakodate 1000",
+    "podium": [
+     "Sakura Chiyono O",
+     "Fuji Kiseki",
+     "King Halo (Cheerleader)"
+    ]
+   },
+   {
+    "track": "Hanshin 2400 outer",
+    "podium": [
+     "Kitasan Black (New Year)",
+     "Mejiro Ardan",
+     "Air Groove (Wedding)"
+    ]
+   },
+   {
+    "track": "Fukushima 1200",
+    "podium": [
+     "Fuji Kiseki",
+     "Nishino Flower",
+     "Air Groove (Wedding)"
+    ]
+   },
+   {
+    "track": "Chukyo 2200",
+    "podium": [
+     "Mr. C.B.",
+     "Kitasan Black (New Year)",
+     "Oguri Cap"
+    ]
+   },
+   {
+    "track": "Chukyo 1600",
+    "podium": [
+     "Fuji Kiseki",
+     "Air Groove (Wedding)",
+     "Mejiro Ardan"
+    ]
+   },
+   {
+    "track": "Tokyo 2500",
+    "podium": [
+     "Mejiro Ardan",
+     "Seiun Sky",
+     "Oguri Cap"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Mecz 19.12.2026 (mile/medium turf + dirt 1800)",
+  "score": "25:3",
+  "tracks": [
+   "Nakayama 1800 Dirt",
+   "Chukyo 2200",
+   "Kyoto 1800 outer",
+   "Fukushima 1800",
+   "Kyoto 2200",
+   "Nakayama 1800 inner",
+   "Nakayama 2200 outer"
+  ],
+  "note": "Pobiegły 4 wyścigi (7-0 pkt: 6-1, 6-1, 7-0, 6-1). Pre-bany: Ines Fujin (Valentine), Mihono Bourbon (Valentine), Sakura Chiyono O, Tokai Teio; vetoes: Kitasan Black (New Year), Symboli Rudolf. Daitaku Helios (Pace) wygrała 3 wyścigi (Chukyo 2200, Kyoto 1800, Fukushima 1800) - gracz twierdzi, że miała komplet skilli specjalisty; Admire Vega (End) 2x2., 1x1. - wyjątkowo mocno wytrenowana (range +6 ponad przeciętną). Taiki Shuttle (Camping), Oguri Cap, Agnes Digital, Inari One, Vodka (Christmas) 0 pkt. Smart Falcon (turf, rankowany jako dirt-specjalista) 3 pkt.",
+  "styles": {
+   "Daitaku Helios": "Pace",
+   "Admire Vega": "End",
+   "Smart Falcon": "Front",
+   "Oguri Cap": "Pace",
+   "Agnes Digital": "Late",
+   "Tokai Teio (Anime)": "Pace",
+   "Silence Suzuka": "Front",
+   "Inari One": "End",
+   "Vodka (Christmas)": "Late",
+   "Taiki Shuttle (Camping)": "Pace"
+  },
+  "points": {
+   "Daitaku Helios": 12,
+   "Admire Vega": 10,
+   "Smart Falcon": 3,
+   "Oguri Cap": 0,
+   "Agnes Digital": 0,
+   "Tokai Teio (Anime)": 2,
+   "Silence Suzuka": 1,
+   "Inari One": 0,
+   "Vodka (Christmas)": 0,
+   "Taiki Shuttle (Camping)": 0
+  },
+  "races": [
+   {
+    "track": "Chukyo 2200",
+    "podium": [
+     "Daitaku Helios",
+     "Admire Vega",
+     "Tokai Teio (Anime)"
+    ]
+   },
+   {
+    "track": "Kyoto 1800 outer",
+    "podium": [
+     "Daitaku Helios",
+     "Admire Vega",
+     "Tokai Teio (Anime)"
+    ]
+   },
+   {
+    "track": "Fukushima 1800",
+    "podium": [
+     "Daitaku Helios",
+     "Admire Vega",
+     "Smart Falcon"
+    ]
+   },
+   {
+    "track": "Kyoto 2200",
+    "podium": [
+     "Admire Vega",
+     "Smart Falcon",
+     "Silence Suzuka"
+    ]
+   }
+  ],
+  "builds": {
+   "Daitaku Helios": {
+    "rating": 25921,
+    "stats": [
+     1507,
+     650,
+     1263,
+     823,
+     1270
+    ],
+    "apt": "Turf A, Mile S, Medium S, Pace A",
+    "unique_lvl": 5,
+    "evo_owned": [
+     "LOL I'm on FIRE!",
+     "DW I'm on It!"
+    ],
+    "gold": [
+     "Professor of Curvature",
+     "Neck and Neck",
+     "Unstoppable",
+     "Superb Gait",
+     "Divine Speed"
+    ],
+    "inherited_uniques": [
+     "Lights of Vaudeville",
+     "Bring on the Banquet!"
+    ],
+    "points": 12
+   },
+   "Admire Vega": {
+    "rating": 27564,
+    "stats": [
+     1500,
+     837,
+     1475,
+     700,
+     1277
+    ],
+    "apt": "Turf A, Mile A, Medium A, End S",
+    "unique_lvl": 4,
+    "evo_owned": [
+     "Self-Destructive Comet"
+    ],
+    "gold": [
+     "Professor of Curvature",
+     "Daring Strike",
+     "Superb Gait",
+     "Divine Speed",
+     "Wisdom of the Sun"
+    ],
+    "inherited_uniques": [
+     "Moving Past, and Beyond",
+     "Let's Pump Some Iron!"
+    ],
+    "points": 10
+   },
+   "Tokai Teio (Anime)": {
+    "rating": 24583,
+    "stats": [
+     1487,
+     908,
+     1087,
+     674,
+     1248
+    ],
+    "apt": "Turf A, Mile S, Medium A, Pace A",
+    "unique_lvl": 5,
+    "evo_owned": [],
+    "gold": [
+     "Firm Course Menace",
+     "Professor of Curvature",
+     "Superb Gait",
+     "Divine Speed",
+     "Wisdom of the Sun"
+    ],
+    "inherited_uniques": [
+     "Shooting Star"
+    ],
+    "points": 2
+   },
+   "Oguri Cap": {
+    "rating": 22802,
+    "stats": [
+     1468,
+     722,
+     1069,
+     906,
+     1106
+    ],
+    "apt": "Turf S, Dirt A, Mile A, Medium A, Pace A",
+    "unique_lvl": 5,
+    "evo_owned": [],
+    "gold": [
+     "Professor of Curvature",
+     "Neck and Neck",
+     "Unstoppable",
+     "Superb Gait",
+     "Divine Speed"
+    ],
+    "inherited_uniques": [
+     "Let's Pump Some Iron!",
+     "Barcarole of Blessings"
+    ],
+    "points": 0
+   }
+  },
+  "builds_note": "Stats: Speed/Stamina/Power/Guts/Wit. Listy skilli ze screenshotow moga byc ucięte (Teio, Oguri, Admire: niepelny scroll)."
+ }
+]

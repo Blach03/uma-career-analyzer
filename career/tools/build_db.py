@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buduje data/db.json z bazy gry (master.mdb) i kopiuje geometrię torów z Uma_Draft_Advisor.
+"""Buduje data/db.json z bazy gry (master.mdb) i kopiuje geometrię torów z draftu (../draft).
 
   python tools/build_db.py [--mdb ŚCIEŻKA]
 
@@ -11,7 +11,8 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 MDB = Path(os.environ.get("USERPROFILE", "~")).expanduser() / "AppData/LocalLow/Cygames/Umamusume/master/master.mdb"
-DRAFT = ROOT.parent / "Uma_Draft_Advisor" / "data"
+# geometria torów z sąsiedniego folderu draftu (w repo: ../draft; stara nazwa Uma_Draft_Advisor też działa)
+DRAFT = next((p for p in (ROOT.parent / "draft" / "data", ROOT.parent / "Uma_Draft_Advisor" / "data") if p.exists()), ROOT.parent / "draft" / "data")
 
 
 def main():

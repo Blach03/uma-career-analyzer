@@ -49,7 +49,7 @@ def tracks():
 
 
 def find_track(name):
-    """Nazwa jak w Uma_Draft_Advisor: "Kyoto 3200", "Hanshin 1600 outer", "Chukyo 1800 dirt"."""
+    """Nazwa jak w drafcie (../draft): "Kyoto 3200", "Hanshin 1600 outer", "Chukyo 1800 dirt"."""
     w = name.lower().replace("(", " ").replace(")", " ").split()
     hit = [t for t in tracks() if all(x in t["name"].lower().replace("(", " ").replace(")", " ").split() for x in w)]
     if not any(x in ("dirt", "turf") for x in w):

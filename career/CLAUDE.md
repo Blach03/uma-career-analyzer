@@ -22,6 +22,6 @@ Odpowiadaj po polsku; nazwy koni, skilli i statystyk zostaw po angielsku. Głów
 - `tools/career.py` – komendy i raporty; `load.py` – wczytywanie; `rating.py` – ocena i zakup skilli; `tokens.py` – Grand Masters; `race.py`, `pvp.py` – symulacja
 - `knowledge/model_ev.md` – jak działa EV, źródła szans, ograniczenia; `format_danych.md`, `scenariusz_grandmasters.md`, `ocena.md`, `pvp.md` – zasady, źródła, ograniczenia
 - `data/odds.json` – szanse eventów; `race_model.json`, `rivals.json` – czasy na torach i rywale (`python tools/raceodds.py --tory`); `policy.json` – strategia symulatora; `config.json` – parametry szacunkowe; `data/db.json` – z bazy gry (`tools/build_db.py`)
-- Obok: `../Uma_Draft_Advisor` – draft rankedowy (stamtąd pochodzi geometria torów)
+- Obok: `../draft` – draft rankedowy (stamtąd pochodzi geometria torów)
 
 Inny scenariusz niż Grand Masters (`scenario_id` 5): `score`, `tura` i `pvp` działają starą, prostszą metodą bez EV i tokenów, ale specjalne mechaniki tego scenariusza nie są wyceniane.

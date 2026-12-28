@@ -1,0 +1,296 @@
+100101 100011 Shooting Star | CurSpeedDecel0.35,Accel0.1 |dur 5.0 |  | phase>=2&order>=1&order_rate<=50&change_order_onetime<0
+100101 900011 Shooting Star | CurSpeedDecel0.15,Accel0.05 |dur 3.0 |  | phase>=2&order>=1&order_rate<=50&change_order_onetime<0
+100102 110011 Dazzl'n ♪ Diver | Recovery0.055 |dur 0.0 |  | phase==1&order>=2&order_rate<=70&activate_count_middle>=2
+100102 910011 Dazzl'n ♪ Diver | Recovery0.015 |dur 0.0 |  | phase==1&order>=2&order_rate<=70&activate_count_middle>=2
+100103 120011 Dreams Donned with Pride! | TargetSpeed0.45 |dur 5.0 | track_id==10005 | phase>=2&is_finalcorner==1&corner!=0&is_activate_any_skill==1
+100103 120011 Dreams Donned with Pride! | TargetSpeed0.25 |dur 5.0 |  | phase>=2&is_finalcorner==1&corner!=0&is_activate_any_skill==1
+100103 920011 Dreams Donned with Pride! | TargetSpeed0.25 |dur 3.0 | track_id==10005 | phase>=2&is_finalcorner==1&corner!=0&is_activate_any_skill==1
+100103 920011 Dreams Donned with Pride! | TargetSpeed0.05 |dur 3.0 |  | phase>=2&is_finalcorner==1&corner!=0&is_activate_any_skill==1
+100201 100021 The View from the Lead Is Mine! | TargetSpeed0.35 |dur 5.0 |  | distance_rate>=50&order==1&bashin_diff_behind>=1
+100201 900021 The View from the Lead Is Mine! | TargetSpeed0.15 |dur 3.0 |  | distance_rate>=50&order==1&bashin_diff_behind>=1
+100301 100031 Sky-High Teio Step | TargetSpeed0.45 |dur 5.0 | phase>=2&order<=3&bashin_diff_infront<=1&is_overtake==1 | is_finalcorner==1&corner==0
+100301 900031 Sky-High Teio Step | TargetSpeed0.25 |dur 3.0 | phase>=2&order<=3&bashin_diff_infront<=1&is_overtake==1 | is_finalcorner==1&corner==0
+100302 110031 Certain Victory | TargetSpeed0.45 |dur 5.0 | is_finalcorner==1&is_overtake==1&order<=5&order_rate<=50&overtake_target_no_order_up_time>=2 | is_finalcorner==1&corner==0
+100302 910031 Certain Victory | TargetSpeed0.25 |dur 3.0 | is_finalcorner==1&is_overtake==1&order<=5&order_rate<=50&overtake_target_no_order_up_time>=2 | is_finalcorner==1&corner==0
+100401 100041 Red Shift/LP1211-M | Accel0.4 |dur 4.0 |  | is_finalcorner==1&order<=5&order_rate<=50
+100401 900041 Red Shift/LP1211-M | Accel0.2 |dur 2.4 |  | is_finalcorner==1&order<=5&order_rate<=50
+100402 110041 A Kiss for Courage | TargetSpeed0.35 |dur 5.0 |  | distance_rate>=50&activate_count_heal>=1&order<=3
+100402 910041 A Kiss for Courage | TargetSpeed0.15 |dur 3.0 |  | distance_rate>=50&activate_count_heal>=1&order<=3
+100501 100051 Lights of Vaudeville | TargetSpeed0.45 |dur 5.0 | phase>=2&order_rate<=40&behind_near_lane_time_set1>=1 | remain_distance<=300
+100501 900051 Lights of Vaudeville | TargetSpeed0.25 |dur 3.0 | phase>=2&order_rate<=40&behind_near_lane_time_set1>=1 | remain_distance<=300
+100502 110051 Ravissant | TargetSpeed0.45 |dur 4.0 |  | is_finalcorner==1&change_order_onetime<0&order_rate<=40
+100502 910051 Ravissant | TargetSpeed0.25 |dur 2.4 |  | is_finalcorner==1&change_order_onetime<0&order_rate<=40
+100601 100061 Triumphant Pulse | TargetSpeed0.45 |dur 5.0 |  | order>=2&order<=5&order_rate<=50&remain_distance<=201&remain_distance>=199
+100601 900061 Triumphant Pulse | TargetSpeed0.25 |dur 3.0 |  | order>=2&order<=5&order_rate<=50&remain_distance<=201&remain_distance>=199
+100602 110061 Festive Miracle | TargetSpeed0.25,Accel0.3,Recovery0.035 |dur 5.0 |  | activate_count_heal>=3&distance_rate>=50
+100602 910061 Festive Miracle | TargetSpeed0.05,Accel0.1,Recovery0.005 |dur 3.0 |  | activate_count_heal>=3&distance_rate>=50
+100701 100071 Anchors Aweigh! | TargetSpeed0.25 |dur 6.0 |  | distance_rate>=50&distance_rate<=60&order_rate>50
+100701 900071 Anchors Aweigh! | TargetSpeed0.05 |dur 3.6 |  | distance_rate>=50&distance_rate<=60&order_rate>50
+100702 110071 564 Escapades | TargetSpeed0.15,RandGold2 |dur 5.0 |  | distance_rate_after_random==50
+100702 910071 564 Escapades | TargetSpeed0.035,RandGold1 |dur 3.0 |  | distance_rate_after_random==50
+100801 100081 Cut and Drive! | TargetSpeed0.35 |dur 5.0 |  | order>=3&order_rate<=50&remain_distance<=200&bashin_diff_infront<=1@order>=3&order_rate<=50&remain_distance<=200&bashin_diff_behind<=1
+100801 900081 Cut and Drive! | TargetSpeed0.15 |dur 3.0 |  | order>=3&order_rate<=50&remain_distance<=200&bashin_diff_infront<=1@order>=3&order_rate<=50&remain_distance<=200&bashin_diff_behind<=1
+100802 110081 Into High Gear! | TargetSpeed0.35,Accel0.1 |dur 5.0 | phase>=1&slope==2&order_rate>=50&order_rate<=80&track_id==10006 | slope==0@slope==1
+100802 110081 Into High Gear! | TargetSpeed0.35 |dur 4.0 | phase>=1&slope==2&order_rate>=50&order_rate<=80 | slope==0@slope==1
+100802 910081 Into High Gear! | TargetSpeed0.15,Accel0.05 |dur 3.0 | phase>=1&slope==2&order_rate>=50&order_rate<=80&track_id==10006 | slope==0@slope==1
+100802 910081 Into High Gear! | TargetSpeed0.15 |dur 2.4 | phase>=1&slope==2&order_rate>=50&order_rate<=80 | slope==0@slope==1
+100901 100091 Resplendent Red Ace | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | distance_rate>=50&order==1&bashin_diff_behind<=1@distance_rate>=50&order==2&is_overtake==1
+100901 900091 Resplendent Red Ace | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | distance_rate>=50&order==1&bashin_diff_behind<=1@distance_rate>=50&order==2&is_overtake==1
+100902 110091 Queen's Lumination | TargetSpeed0.35 |dur 6.0 |  | distance_rate>=50&corner==0&order==1&bashin_diff_behind<=1
+100902 110091 Queen's Lumination | TargetSpeed0.25 |dur 6.0 |  | distance_rate>=50&corner==0&order<=2
+100902 910091 Queen's Lumination | TargetSpeed0.15 |dur 3.6 |  | distance_rate>=50&corner==0&order==1&bashin_diff_behind<=1
+100902 910091 Queen's Lumination | TargetSpeed0.05 |dur 3.6 |  | distance_rate>=50&corner==0&order<=2
+101001 100101 Shooting for Victory! | Accel0.4 |dur 4.0 |  | is_finalcorner_laterhalf==1&corner!=0&order>=3&order_rate<=40
+101001 900101 Shooting for Victory! | Accel0.2 |dur 2.4 |  | is_finalcorner_laterhalf==1&corner!=0&order>=3&order_rate<=40
+101002 110101 Joyful Voyage! | TargetSpeed0.35,CurSpeedDecel0.15 |dur 5.0 |  | distance_diff_top<=5&order>=2&order_rate<=40&remain_distance<=201&remain_distance>=199
+101002 110101 Joyful Voyage! | TargetSpeed0.35 |dur 5.0 |  | order>=2&order_rate<=40&remain_distance<=201&remain_distance>=199
+101002 910101 Joyful Voyage! | TargetSpeed0.15,CurSpeedDecel0.035 |dur 3.0 |  | distance_diff_top<=5&order>=2&order_rate<=40&remain_distance<=201&remain_distance>=199
+101002 910101 Joyful Voyage! | TargetSpeed0.15 |dur 3.0 |  | order>=2&order_rate<=40&remain_distance<=201&remain_distance>=199
+101101 100111 Where There's a Will, There's a Way | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&corner==0&change_order_onetime<0&order>=3
+101101 900111 Where There's a Will, There's a Way | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&corner==0&change_order_onetime<0&order>=3
+101102 110111 Superior Heal | Recovery0.075 |dur 0.0 |  | phase==1&change_order_onetime>0&order_rate>=40
+101102 910111 Superior Heal | Recovery0.035 |dur 0.0 |  | phase==1&change_order_onetime>0&order_rate>=40
+101201 100121 You and Me! One-on-One! | TargetSpeed0.35 |dur 5.0 | is_finalcorner==1&is_behind_in==1&change_order_onetime<0&order_rate>=40 | is_finalcorner==1&corner==0
+101201 900121 You and Me! One-on-One! | TargetSpeed0.15 |dur 3.0 | is_finalcorner==1&is_behind_in==1&change_order_onetime<0&order_rate>=40 | is_finalcorner==1&corner==0
+101301 100131 The Duty of Dignity Calls | TargetSpeed0.45 |dur 5.0 |  | is_finalcorner==1&corner!=0&distance_diff_rate<=30&distance_type==4&lastspurt==2
+101301 100131 The Duty of Dignity Calls | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&corner!=0&distance_diff_rate<=30
+101301 900131 The Duty of Dignity Calls | TargetSpeed0.25 |dur 3.0 |  | is_finalcorner==1&corner!=0&distance_diff_rate<=30&distance_type==4&lastspurt==2
+101301 900131 The Duty of Dignity Calls | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&corner!=0&distance_diff_rate<=30
+101302 110131 Legacy of the Strong | TargetSpeed0.35 |dur 6.0 |  | phase>=2&is_finalcorner==1&order<=4&overtake_target_time>=1
+101302 910131 Legacy of the Strong | TargetSpeed0.15 |dur 3.6 |  | phase>=2&is_finalcorner==1&order<=4&overtake_target_time>=1
+101303 120131 Your Smile Sparkles as the Waves | TargetSpeed0.15 |dur 5.0 |  | distance_rate>=50&order_rate<=40
+101303 920131 Your Smile Sparkles as the Waves | TargetSpeed0.035 |dur 3.0 |  | distance_rate>=50&order_rate<=40
+101401 100141 Victoria por plancha ☆ | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | is_finalcorner==1&corner==0&hp_per>=30&order<=2
+101401 900141 Victoria por plancha ☆ | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | is_finalcorner==1&corner==0&hp_per>=30&order<=2
+101402 110141 Condor's Fury | Accel0.4 |dur 4.0 |  | is_finalcorner==1&corner!=0&is_overtake==1&order>=4&order_rate<=75
+101402 910141 Condor's Fury | Accel0.2 |dur 2.4 |  | is_finalcorner==1&corner!=0&is_overtake==1&order>=4&order_rate<=75
+101501 100151 This Dance Is for Vittoria! | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&bashin_diff_behind<=1&order<=4@is_finalcorner==1&bashin_diff_infront<=1&order<=4
+101501 900151 This Dance Is for Vittoria! | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&bashin_diff_behind<=1&order<=4@is_finalcorner==1&bashin_diff_infront<=1&order<=4
+101502 110151 Barcarole of Blessings | TargetSpeed0.45 |dur 5.0 |  | remain_distance<=401&remain_distance>=399&order_rate<=40&activate_count_all>=7
+101502 110151 Barcarole of Blessings | TargetSpeed0.35 |dur 5.0 |  | remain_distance<=401&remain_distance>=399&order_rate<=40&activate_count_all<=6
+101502 910151 Barcarole of Blessings | TargetSpeed0.25 |dur 3.0 |  | remain_distance<=401&remain_distance>=399&order_rate<=40&activate_count_all>=7
+101502 910151 Barcarole of Blessings | TargetSpeed0.15 |dur 3.0 |  | remain_distance<=401&remain_distance>=399&order_rate<=40&activate_count_all<=6
+101601 100161 Shadow Break | TargetSpeed0.45 |dur 5.0 | phase==1&blocked_side_continuetime>=2 | is_finalcorner==1&order>=2&order_rate<=75&is_behind_in==1&change_order_onetime<0
+101601 100161 Shadow Break | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&order>=2&order_rate<=75&is_behind_in==1&change_order_onetime<0
+101601 900161 Shadow Break | TargetSpeed0.25 |dur 3.0 | phase==1&blocked_side_continuetime>=2 | is_finalcorner==1&order>=2&order_rate<=75&is_behind_in==1&change_order_onetime<0
+101601 900161 Shadow Break | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&order>=2&order_rate<=75&is_behind_in==1&change_order_onetime<0
+101602 110161 Free from the Ashes | TargetSpeed0.55 |dur 5.0 | phase==1&blocked_side_continuetime>=2 | distance_type==4&phase>=2&is_finalcorner_laterhalf==1&order_rate<=40
+101602 110161 Free from the Ashes | TargetSpeed0.35 |dur 5.0 |  | phase>=2&is_finalcorner_laterhalf==1&order_rate<=40
+101602 910161 Free from the Ashes | TargetSpeed0.15 |dur 3.0 |  | phase>=2&is_finalcorner_laterhalf==1&order_rate<=40
+101701 100171 Behold Thine Emperor's Divine Might | TargetSpeed0.45 |dur 5.0 |  | is_finalcorner==1&change_order_up_end_after>=3&corner==0
+101701 900171 Behold Thine Emperor's Divine Might | TargetSpeed0.25 |dur 3.0 |  | is_finalcorner==1&change_order_up_end_after>=3&corner==0
+101702 110171 Arrows Whistle, Shadows Disperse | TargetSpeed0.35 |dur 6.0 | phase>=2&order_rate<=50&overtake_target_time>=2 | is_finalcorner==1
+101702 910171 Arrows Whistle, Shadows Disperse | TargetSpeed0.15 |dur 3.6 | phase>=2&order_rate<=50&overtake_target_time>=2 | is_finalcorner==1
+101801 100181 Blazing Pride | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&corner!=0&order>=3&change_order_onetime<0
+101801 900181 Blazing Pride | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&corner!=0&order>=3&change_order_onetime<0
+101802 110181 Eternal Moments | TargetSpeed0.35 |dur 5.0 |  | phase==1&order>=3&order_rate<=50&is_overtake==1
+101802 910181 Eternal Moments | TargetSpeed0.15 |dur 3.0 |  | phase==1&order>=3&order_rate<=50&is_overtake==1
+101901 100191 OMG! (ﾟ∀ﾟ)  The Final Sprint! ☆ | TargetSpeed0.35,Lane0.035 |dur 5.0 |  | change_order_up_end_after>=2
+101901 900191 OMG! (ﾟ∀ﾟ)  The Final Sprint! ☆ | TargetSpeed0.15,Lane0.015 |dur 3.0 |  | change_order_up_end_after>=2
+101902 110191 THE MOE AAAA Thanks for My Life | TargetSpeed0.35 |dur 5.0 |  | near_count>=3&phase==1&corner!=0&order_rate>=40
+101902 910191 THE MOE AAAA Thanks for My Life | TargetSpeed0.15 |dur 3.0 |  | near_count>=3&phase==1&corner!=0&order_rate>=40
+102001 100201 Angling and Scheming | Accel0.4 |dur 4.0 |  | phase>=2&corner!=0&order==1
+102001 900201 Angling and Scheming | Accel0.2 |dur 2.4 |  | phase>=2&corner!=0&order==1
+102002 110201 Break It Down! | TargetSpeed0.35,Accel0.2 |dur 5.0 |  | phase>=2&corner==0&order<=2&straight_front_type==2
+102002 110201 Break It Down! | TargetSpeed0.35 |dur 5.0 |  | phase>=2&corner==0&order<=2
+102002 910201 Break It Down! | TargetSpeed0.15,Accel0.07 |dur 3.0 |  | phase>=2&corner==0&order<=2&straight_front_type==2
+102002 910201 Break It Down! | TargetSpeed0.15 |dur 3.0 |  | phase>=2&corner==0&order<=2
+102101 100211 White Lightning Comin' Through! | TargetSpeed0.35,Accel0.1 |dur 5.0 |  | distance_rate>=50&corner==0&order_rate>=70&order_rate<=75&is_overtake==1@distance_rate>=50&corner==0&order_rate<=30&order_rate>=20
+102101 900211 White Lightning Comin' Through! | TargetSpeed0.15,Accel0.05 |dur 3.0 |  | distance_rate>=50&corner==0&order_rate>=70&order_rate<=75&is_overtake==1@distance_rate>=50&corner==0&order_rate<=30&order_rate>=20
+102102 110211 Lightning Flare | TargetSpeed0.25,TargetSpeed0.025 |dur 6.0 |  | activate_count_middle>=2
+102102 910211 Lightning Flare | TargetSpeed0.05,TargetSpeed0.025 |dur 3.6 |  | activate_count_middle>=2
+102201 100221 Fairy Tale | TargetSpeed0.35 |dur 5.0 |  | distance_rate>=50&order>=2&order_rate<=40&blocked_side_continuetime>=2
+102201 900221 Fairy Tale | TargetSpeed0.15 |dur 3.0 |  | distance_rate>=50&order>=2&order_rate<=40&blocked_side_continuetime>=2
+102202 110221 Best Day Ever | TargetSpeed0.35,Accel0.1 |dur 5.0 |  | remain_distance>=401&phase>=2&is_finalcorner==1&order_rate>=20&order_rate<=40
+102202 110221 Best Day Ever | TargetSpeed0.35 |dur 5.0 |  | phase>=2&is_finalcorner==1&order_rate>=20&order_rate<=40
+102202 910221 Best day ever | TargetSpeed0.15,Accel0.05 |dur 3.0 |  | remain_distance>=401&phase>=2&is_finalcorner==1&order_rate>=20&order_rate<=40
+102202 910221 Best day ever | TargetSpeed0.15 |dur 3.0 |  | phase>=2&is_finalcorner==1&order_rate>=20&order_rate<=40
+102301 100231 ∴win Q.E.D. | TargetSpeed0.45 |dur 5.0 |  | phase>=2&is_finalcorner==1&order<=4&temptation_count==0
+102301 100231 ∴win Q.E.D. | TargetSpeed0.35 |dur 5.0 |  | phase>=2&is_finalcorner==1&order<=4
+102301 900231 ∴win Q.E.D. | TargetSpeed0.25 |dur 3.0 |  | phase>=2&is_finalcorner==1&order<=4&temptation_count==0
+102301 900231 ∴win Q.E.D. | TargetSpeed0.15 |dur 3.0 |  | phase>=2&is_finalcorner==1&order<=4
+102302 110231 Presents from X | TargetSpeed0.35 |dur 5.0 |  | order_rate_in50_continue==1&phase==1&distance_rate>=50&order>=2&order_rate<=40
+102302 910231 Presents from X | TargetSpeed0.15 |dur 3.0 |  | order_rate_in50_continue==1&phase==1&distance_rate>=50&order>=2&order_rate<=40
+102401 100241 Flashy☆Landing | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | is_finalcorner==1&blocked_side_continuetime>=2&order<=3
+102401 900241 Flashy☆Landing | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | is_finalcorner==1&blocked_side_continuetime>=2&order<=3
+102402 110241 Flowery☆Maneuver | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&order_rate<=40&change_order_onetime<0
+102402 110241 Flowery☆Maneuver | Accel0.4 |dur 4.0 |  | is_finalcorner==1&order_rate>=50&order_rate<=80&change_order_onetime<0
+102402 910241 Flowery☆Maneuver | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&order_rate<=40&change_order_onetime<0
+102402 910241 Flowery☆Maneuver | Accel0.2 |dur 2.4 |  | is_finalcorner==1&order_rate>=50&order_rate<=80&change_order_onetime<0
+102501 100251 Chasing After You | TargetSpeed0.25,CurSpeed-0.05 |dur 6.0 |  | distance_rate>=50&order_rate>=40&order_rate<=70
+102501 900251 Chasing After You | TargetSpeed0.05,CurSpeed-0.025 |dur 3.6 |  | distance_rate>=50&order_rate>=40&order_rate<=70
+102601 100261 G00 1st. F∞; | TargetSpeed0.45 |dur 5.0 |  | is_badstart==0&order<=3&is_finalcorner==1&corner==0&order_rate_in20_continue==1
+102601 100261 G00 1st. F∞; | TargetSpeed0.35 |dur 5.0 |  | is_badstart==0&order<=3&is_finalcorner==1&corner==0
+102601 900261 G00 1st. F∞; | TargetSpeed0.25 |dur 3.0 |  | is_badstart==0&order<=3&is_finalcorner==1&corner==0&order_rate_in20_continue==1
+102601 900261 G00 1st. F∞; | TargetSpeed0.15 |dur 3.0 |  | is_badstart==0&order<=3&is_finalcorner==1&corner==0
+102602 110261 Operation Cacao | TargetSpeed0.35,Recovery0.015 |dur 5.0 |  | order<=4&phase==1&corner!=0&bashin_diff_behind<=3
+102602 910261 Operation Cacao | TargetSpeed0.15,Recovery0.0035 |dur 3.0 |  | order<=4&phase==1&corner!=0&bashin_diff_behind<=3
+102701 100271 Let's Pump Some Iron! | Accel0.4 |dur 4.0 |  | phase>=2&corner!=0&order_rate>=65&order_rate<=70
+102701 900271 Let's Pump Some Iron! | Accel0.2 |dur 2.4 |  | phase>=2&corner!=0&order_rate>=65&order_rate<=70
+102702 110271 A Warm Cup for You | TargetSpeed0.35,Accel0.1 |dur 4.0 |  | distance_rate>=60&slope==2&phase==1&order>=2&distance_diff_top<=10&distance_type==3
+102702 110271 A Warm Cup for You | TargetSpeed0.35 |dur 4.0 |  | distance_rate>=60&slope==2&phase==1&order>=2&distance_diff_top<=10&distance_type!=3
+102702 910271 A Warm Cup for You | TargetSpeed0.15,Accel0.05 |dur 2.4 |  | distance_rate>=60&slope==2&phase==1&order>=2&distance_diff_top<=10&distance_type==3
+102702 910271 A Warm Cup for You | TargetSpeed0.15 |dur 2.4 |  | distance_rate>=60&slope==2&phase==1&order>=2&distance_diff_top<=10&distance_type!=3
+102801 100281 YUMMY☆SPEED! | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | distance_rate>=45&distance_rate<=60&order>=3&order_rate<=50&hp_per<=70
+102801 900281 YUMMY☆SPEED! | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | distance_rate>=45&distance_rate<=60&order>=3&order_rate<=50&hp_per<=70
+102901 100291 Snow Bright, Snow Flight | TargetSpeed0.35 |dur 5.0 |  | distance_diff_top<=5&remain_distance<=300&order_rate<=40
+102901 900291 Snow Bright, Snow Flight | TargetSpeed0.15 |dur 3.0 |  | distance_diff_top<=5&remain_distance<=300&order_rate<=40
+103001 100301 Blue Rose Closer | TargetSpeed0.35 |dur 5.0 | phase>=2&order<=4&change_order_onetime<0 | is_finalcorner==1&corner==0
+103001 900301 Blue Rose Closer | TargetSpeed0.15 |dur 3.0 | phase>=2&order<=4&change_order_onetime<0 | is_finalcorner==1&corner==0
+103002 110301 Every Rose Has Its Fangs | Recovery0.055,Recovery-0.005,TargetSpeed0.25 |dur 5.0 |  | phase==1&order>=2&order_rate<=50
+103002 910301 Every Rose Has Its Fangs | Recovery0.015,Recovery-0.0025,TargetSpeed0.05 |dur 3.0 |  | phase==1&order>=2&order_rate<=50
+103101 100311 All Charged! It's Go Time! | TargetSpeed0.45 |dur 5.0 | remain_distance<=305&remain_distance>=300&slope==1 | remain_distance<=299&remain_distance>=295&order<=2&slope==0@remain_distance<=299&remain_distance>=295&order<=2&slope==2
+103101 100311 All Charged! It's Go Time! | TargetSpeed0.25 |dur 5.0 |  | remain_distance<=299&remain_distance>=295&order<=2
+103101 900311 All Charged! It's Go Time! | TargetSpeed0.25 |dur 3.0 | remain_distance<=305&remain_distance>=300&slope==1 | remain_distance<=299&remain_distance>=295&order<=2&slope==0@remain_distance<=299&remain_distance>=295&order<=2&slope==2
+103101 900311 All Charged! It's Go Time! | TargetSpeed0.05 |dur 3.0 |  | remain_distance<=299&remain_distance>=295&order<=2
+103102 110311 Fresh☆Parlor | TargetSpeed0.25,Recovery0.035 |dur 6.0 |  | phase_firsthalf_random==1&order_rate<=30
+103102 910311 Fresh☆Parlor | TargetSpeed0.05,Recovery0.005 |dur 3.6 |  | phase_firsthalf_random==1&order_rate<=30
+103201 100321 U=ma2 | Recovery0.055,TargetSpeed0.25 |dur 4.0 |  | distance_rate>=50&corner!=0&order>=3&order_rate<=40
+103201 900321 U=ma2 | Recovery0.015,TargetSpeed0.05 |dur 2.4 |  | distance_rate>=50&corner!=0&order>=3&order_rate<=40
+103301 100331 Shooting Star of Dioskouroi | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&corner==0&distance_diff_top>=5&order_rate<80
+103301 100331 Shooting Star of Dioskouroi | TargetSpeed0.45 |dur 5.0 |  | is_finalcorner==1&corner==0&distance_diff_top>=5&order_rate>=80
+103301 900331 Shooting Star of Dioskouroi | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&corner==0&distance_diff_top>=5&order_rate<80
+103301 900331 Shooting Star of Dioskouroi | TargetSpeed0.25 |dur 3.0 |  | is_finalcorner==1&corner==0&distance_diff_top>=5&order_rate>=80
+103401 100341 Now We're Cruisin'! | TargetSpeed0.45 |dur 5.0 | distance_rate>=50&order_rate_out40_continue==1 | compete_fight_count>0
+103401 900341 Now We're Cruisin'! | TargetSpeed0.25 |dur 3.0 | distance_rate>=50&order_rate_out40_continue==1 | compete_fight_count>0
+103402 110341 Firelight | TargetSpeed0.35 |dur 5.0 | phase>=2&corner!=0&order_rate>=60&is_overtake==1 | is_last_straight_onetime==1
+103402 910341 Firelight | TargetSpeed0.15 |dur 3.0 | phase>=2&corner!=0&order_rate>=60&is_overtake==1 | is_last_straight_onetime==1
+103501 100351 Our Ticket to Win! | TargetSpeed0.35 |dur 5.0 | is_finalcorner==1&blocked_side_continuetime>=2 | is_finalcorner==1&corner==0&order<=5
+103501 900351 Our Ticket to Win! | TargetSpeed0.15 |dur 3.0 | is_finalcorner==1&blocked_side_continuetime>=2 | is_finalcorner==1&corner==0&order<=5
+103502 110351 Ticket to Your Dreams! | TargetSpeed0.25,TargetSpeed0.05 |dur 6.0 |  | is_lastspurt==1&is_finalcorner==1&corner==0&order_rate>=40
+103502 910351 Ticket to Your Dreams! | TargetSpeed0.05,TargetSpeed0.05 |dur 3.6 |  | is_lastspurt==1&is_finalcorner==1&corner==0&order_rate>=40
+103601 100361 trigger:BEAT | TargetSpeed0.35,Lane0.035 |dur 5.0 | is_finalcorner==1&order_rate>=40&order_rate<=75&lane_type==0 | is_finalcorner==1&corner==0
+103601 900361 trigger:BEAT | TargetSpeed0.15,Lane0.015 |dur 3.0 | is_finalcorner==1&order_rate>=40&order_rate<=75&lane_type==0 | is_finalcorner==1&corner==0
+103701 100371 Schwarzes Schwert | TargetSpeed0.45 |dur 5.0 |  | temptation_count==0&order>=3&is_finalcorner==1&corner==0&order_rate_in80_continue==1&order_rate_out40_continue==1
+103701 100371 Schwarzes Schwert | TargetSpeed0.35 |dur 5.0 |  | temptation_count==0&order>=3&is_finalcorner==1&corner==0
+103701 900371 Schwarzes Schwert | TargetSpeed0.25 |dur 3.0 |  | temptation_count==0&order>=3&is_finalcorner==1&corner==0&order_rate_in80_continue==1&order_rate_out40_continue==1
+103701 900371 Schwarzes Schwert | TargetSpeed0.15 |dur 3.0 |  | temptation_count==0&order>=3&is_finalcorner==1&corner==0
+103702 110371 Guten Appetit ♪ | TargetSpeed0.35 |dur 6.0 |  | change_order_up_finalcorner_after>=2&is_finalcorner==1&corner==0
+103702 910371 Guten Appetit ♪ | TargetSpeed0.15 |dur 3.6 |  | change_order_up_finalcorner_after>=2&is_finalcorner==1&corner==0
+103801 100381 #LookatCurren | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | distance_rate>=50&distance_rate<=65&order>=2&order_rate<=40&change_order_onetime<0
+103801 900381 #LookatCurren | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | distance_rate>=50&distance_rate<=65&order>=2&order_rate<=40&change_order_onetime<0
+103802 110381 One True Color | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | remain_distance<=350&order_rate<=40&order_rate>=20&bashin_diff_behind<=1
+103802 910381 One True Color | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | remain_distance<=350&order_rate<=40&order_rate>=20&bashin_diff_behind<=1
+103901 100391 A Princess Must Seize Victory! | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&corner==0&blocked_side_continuetime>=2
+103901 900391 A Princess Must Seize Victory! | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&corner==0&blocked_side_continuetime>=2
+104001 100401 KEEP IT REAL. | Accel0.3 |dur 6.0 |  | distance_rate>=50&order_rate>=40&order_rate<=70&is_overtake==1
+104001 900401 KEEP IT REAL. | Accel0.1 |dur 3.6 |  | distance_rate>=50&order_rate>=40&order_rate<=70&is_overtake==1
+104002 110401 Dancing in the Leaves | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | is_finalcorner==1&corner!=0&order_rate>=30&order_rate<=70&blocked_side_continuetime>=2
+104002 910401 Dancing in the Leaves | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | is_finalcorner==1&corner!=0&order_rate>=30&order_rate<=70&blocked_side_continuetime>=2
+104101 100411 Genius x Bakushin = Victory | TargetSpeed0.35 |dur 5.0 |  | distance_rate>=50&order<=3&blocked_side_continuetime>=2
+104101 900411 Genius x Bakushin = Victory | TargetSpeed0.15 |dur 3.0 |  | distance_rate>=50&order<=3&blocked_side_continuetime>=2
+104201 100421 I'm Possible! | TargetSpeed0.45 |dur 5.0 |  | remain_distance<=201&remain_distance>=199&distance_diff_top<=5&order>=2
+104201 100421 I'm Possible! | TargetSpeed0.35 |dur 5.0 |  | remain_distance<=201&remain_distance>=199&distance_diff_top<=10&order>=2
+104201 900421 I'm Possible! | TargetSpeed0.25 |dur 3.0 |  | remain_distance<=201&remain_distance>=199&distance_diff_top<=5&order>=2
+104201 900421 I'm Possible! | TargetSpeed0.15 |dur 3.0 |  | remain_distance<=201&remain_distance>=199&distance_diff_top<=10&order>=2
+104301 100431 Ding Dong, Boo! | TargetSpeed0.25,Accel0.4 |dur 5.0 |  | compete_fight_count>0&ground_type==2
+104301 100431 Ding Dong, Boo! | TargetSpeed0.25 |dur 5.0 |  | compete_fight_count>0
+104301 900431 Ding Dong, Boo! | TargetSpeed0.05,Accel0.2 |dur 3.0 |  | compete_fight_count>0&ground_type==2
+104301 900431 Ding Dong, Boo! | TargetSpeed0.05 |dur 3.0 |  | compete_fight_count>0
+104401 100441 Victory belongs to me—Strelitzia! ☆ | TargetSpeed0.35 |dur 6.0 | order_rate_out50_continue==1&temptation_count==0&is_finalcorner==1 | remain_distance<=300
+104401 900441 Victory belongs to me—Strelitzia! ☆ | TargetSpeed0.15 |dur 3.6 | order_rate_out50_continue==1&temptation_count==0&is_finalcorner==1 | remain_distance<=300
+104501 100451 Pure Heart | Recovery0.075 |dur 0.0 |  | phase_random==1&order>=2&order_rate<=40
+104501 900451 Pure Heart | Recovery0.035 |dur 0.0 |  | phase_random==1&order>=2&order_rate<=40
+104502 110451 Give Mummy a Hug ♡ | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | is_finalcorner==1&corner==0&order<=4&bashin_diff_infront<=1
+104502 910451 Give Mummy a Hug ♡ | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | is_finalcorner==1&corner==0&order<=4&bashin_diff_infront<=1
+104601 100461 SPARKLY☆STARDOM | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | phase==1&corner==0&order<=2&bashin_diff_behind<=1
+104601 900461 SPARKLY☆STARDOM | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | phase==1&corner==0&order<=2&bashin_diff_behind<=1
+104602 110461 α-star* | TargetSpeed0.25,Recovery0.035 |dur 6.0 |  | distance_rate>=40&distance_rate<=50&distance_diff_rate<=10&ground_type==2
+104602 110461 α-star* | TargetSpeed0.25 |dur 6.0 |  | distance_rate>=40&distance_rate<=50&distance_diff_rate<=10
+104602 910461 α-star* | TargetSpeed0.05,Recovery0.005 |dur 3.6 |  | distance_rate>=40&distance_rate<=50&distance_diff_rate<=10&ground_type==2
+104602 910461 α-star* | TargetSpeed0.05 |dur 3.6 |  | distance_rate>=40&distance_rate<=50&distance_diff_rate<=10
+104701 100471 Raise My Soul's Blade! | TargetSpeed0.45 |dur 5.0 |  | phase>=2&remain_distance<=401&remain_distance>=399&order_rate<=40&grade==100&popularity<=3
+104701 100471 Raise My Soul's Blade! | TargetSpeed0.35 |dur 5.0 |  | phase>=2&remain_distance<=401&remain_distance>=399&order_rate<=40
+104701 900471 Raise My Soul's Blade! | TargetSpeed0.25 |dur 3.0 |  | phase>=2&remain_distance<=401&remain_distance>=399&order_rate<=40&grade==100&popularity<=3
+104701 900471 Raise My Soul's Blade! | TargetSpeed0.15 |dur 3.0 |  | phase>=2&remain_distance<=401&remain_distance>=399&order_rate<=40
+104801 100481 Pop & Polish | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&corner==0&order_rate<=40&overtake_target_time>=1@is_finalcorner==1&corner==0&order_rate<=40&is_overtake==1
+104801 900481 Pop & Polish | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&corner==0&order_rate<=40&overtake_target_time>=1@is_finalcorner==1&corner==0&order_rate<=40&is_overtake==1
+104901 100491 Laugh at the Odds | TargetSpeed0.45 |dur 5.0 | is_finalcorner==1&is_overtake==1 | remain_distance<=400&order_rate>=30&order_rate<=50&popularity>=4
+104901 100491 Laugh at the Odds | TargetSpeed0.35 |dur 5.0 | is_finalcorner==1&is_overtake==1 | remain_distance<=400&order_rate>=30&order_rate<=50&popularity<4
+104901 900491 Laugh at the Odds | TargetSpeed0.25 |dur 3.0 | is_finalcorner==1&is_overtake==1 | remain_distance<=400&order_rate>=30&order_rate<=50&popularity>=4
+104901 900491 Laugh at the Odds | TargetSpeed0.15 |dur 3.0 | is_finalcorner==1&is_overtake==1 | remain_distance<=400&order_rate>=30&order_rate<=50&popularity<4
+105001 100501 Nemesis | TargetSpeed0.35 |dur 5.0 |  | is_finalcorner==1&order_rate>=40&order_rate<=75&is_overtake==1
+105001 900501 Nemesis | TargetSpeed0.15 |dur 3.0 |  | is_finalcorner==1&order_rate>=40&order_rate<=75&is_overtake==1
+105002 110501 Hephaestus | TargetSpeed0.35 |dur 5.0 |  | phase>=2&is_finalcorner_laterhalf==1&order_rate<=75&order_rate>=40
+105002 910501 Hephaestus | TargetSpeed0.15 |dur 3.0 |  | phase>=2&is_finalcorner_laterhalf==1&order_rate<=75&order_rate>=40
+105101 100511 Budding Blossom | Accel0.4 |dur 4.0 | phase==1&blocked_side_continuetime>=2&corner!=0 | phase>=2&is_finalcorner_laterhalf==1&order>=3&order_rate<=40@phase>=2&is_finalcorner==1&corner==0&order>=3&order_rate<=40
+105101 900511 Budding Blossom | Accel0.2 |dur 2.4 | phase==1&blocked_side_continuetime>=2&corner!=0 | phase>=2&is_finalcorner_laterhalf==1&order>=3&order_rate<=40@phase>=2&is_finalcorner==1&corner==0&order>=3&order_rate<=40
+105201 100521 Super-Duper Climax | Recovery0.055 |dur 0.0 |  | is_finalcorner==1&corner!=0&order_rate>50&near_count>=1
+105201 900521 Super-Duper Climax | Recovery0.015 |dur 0.0 |  | is_finalcorner==1&corner!=0&order_rate>50&near_count>=1
+105202 110521 114th Time's the Charm | TargetSpeed0.25 |dur 5.0 |  | is_finalcorner==1&corner!=0&distance_diff_top>=7
+105202 910521 114th Time's the Charm | TargetSpeed0.05 |dur 3.0 |  | is_finalcorner==1&corner!=0&distance_diff_top>=7
+105301 100531 Red-Hot Discipline! | Accel0.1,Accel0.1 |dur 2.0 |  | phase>=2&order_rate>=50&is_finalcorner==1&bashin_diff_infront<=1
+105301 900531 Red-Hot Discipline! | Accel0.05,Accel0.05 |dur 1.2 |  | phase>=2&order_rate>=50&is_finalcorner==1&bashin_diff_infront<=1
+105601 100561 I See Victory in My Future! | TargetSpeed0.35,Accel0.1 |dur 5.0 |  | phase>=2&order>=3&blocked_front==1
+105601 900561 I See Victory in My Future! | TargetSpeed0.15,Accel0.05 |dur 3.0 |  | phase>=2&order>=3&blocked_front==1
+105602 110561 Bountiful Harvest | TargetSpeed0.35 |dur 5.0 |  | distance_rate>=50&order_rate>=40&overtake_target_time>=2
+105602 910561 Bountiful Harvest | TargetSpeed0.15 |dur 3.0 |  | distance_rate>=50&order_rate>=40&overtake_target_time>=2
+105701 100571 Lyrical Journey | TargetSpeed0.25 |dur 6.0 |  | distance_type==3&phase_laterhalf_random==1&order_rate>50@distance_type==4&phase_laterhalf_random==1&order_rate>50
+105701 100571 Lyrical Journey | TargetSpeed0.25 |dur 6.0 |  | distance_type==1&phase_laterhalf_random==1&order_rate>50@distance_type==2&phase_laterhalf_random==1&order_rate>50
+105701 900571 Lyrical Journey | TargetSpeed0.05 |dur 3.6 |  | distance_type==3&phase_laterhalf_random==1&order_rate>50@distance_type==4&phase_laterhalf_random==1&order_rate>50
+105701 900571 Lyrical Journey | TargetSpeed0.05 |dur 3.6 |  | distance_type==1&phase_laterhalf_random==1&order_rate>50@distance_type==2&phase_laterhalf_random==1&order_rate>50
+105801 100581 I Never Goof Up! | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | phase>=2&change_order_onetime<0
+105801 900581 I Never Goof Up! | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | phase>=2&change_order_onetime<0
+105802 110581 Spooky, Scary, Happy | TargetSpeed0.35,CurSpeed-0.05,CurSpeed-0.05 |dur 5.0 |  | is_last_straight_onetime==1&order_rate<=40
+105802 910581 Spooky, Scary, Happy | TargetSpeed0.15,CurSpeed-0.025,CurSpeed-0.025 |dur 3.0 |  | is_last_straight_onetime==1&order_rate<=40
+105901 100591 Moving Past, and Beyond | Accel0.4 |dur 4.0 |  | phase>=2&corner!=0&is_finalcorner==0&temptation_count==0&order_rate>=50&order_rate<=70@phase==1&corner!=0&is_finalcorner==1&temptation_count==0&order_rate>=50&order_rate<=70
+105901 900591 Moving Past, and Beyond | Accel0.2 |dur 2.4 |  | phase>=2&corner!=0&is_finalcorner==0&temptation_count==0&order_rate>=50&order_rate<=70@phase==1&corner!=0&is_finalcorner==1&temptation_count==0&order_rate>=50&order_rate<=70
+105902 110591 Wherever This Wonder Leads | TargetSpeed0.35 |dur 5.0 |  | distance_rate>=60&slope==2&phase==1&order_rate>=40&order_rate<=80&remain_distance>=500
+105902 910591 Wherever This Wonder Leads | TargetSpeed0.15 |dur 3.0 |  | distance_rate>=60&slope==2&phase==1&order_rate>=40&order_rate<=80&remain_distance>=500
+106001 100601 Just a Little Farther! | TargetSpeed0.35 |dur 5.0 |  | phase>=2&order==3&bashin_diff_behind<=1
+106001 900601 Just a Little Farther! | TargetSpeed0.15 |dur 3.0 |  | phase>=2&order==3&bashin_diff_behind<=1
+106002 110601 Go☆Go☆Goal! | TargetSpeed0.35 |dur 6.0 | is_finalcorner==1&change_order_onetime<0 | is_finalcorner==1&corner==0&order_rate>=40&order_rate<=70&popularity>=4
+106002 110601 Go☆Go☆Goal! | TargetSpeed0.35 |dur 5.0 | is_finalcorner==1&change_order_onetime<0 | is_finalcorner==1&corner==0&order_rate>=40&order_rate<=70&popularity<4
+106002 910601 Go☆Go☆Goal! | TargetSpeed0.15 |dur 3.6 | is_finalcorner==1&change_order_onetime<0 | is_finalcorner==1&corner==0&order_rate>=40&order_rate<=70&popularity>=4
+106002 910601 Go☆Go☆Goal! | TargetSpeed0.15 |dur 3.0 | is_finalcorner==1&change_order_onetime<0 | is_finalcorner==1&corner==0&order_rate>=40&order_rate<=70&popularity<4
+106101 100611 Prideful King | TargetSpeed0.45 |dur 5.0 |  | temptation_count==0&remain_distance<=201&remain_distance>=199&order>=4&order_rate<=70
+106101 900611 Prideful King | TargetSpeed0.25 |dur 3.0 |  | temptation_count==0&remain_distance<=201&remain_distance>=199&order>=4&order_rate<=70
+106102 110611 Louder! Tracen Cheer! | Accel0.4 |dur 4.0 | distance_rate>=50&order_rate_out70_continue==1&temptation_count==0 | is_finalcorner==1&corner==0
+106102 910611 Louder! Tracen Cheer! | Accel0.2 |dur 2.4 | distance_rate>=50&order_rate_out70_continue==1&temptation_count==0 | is_finalcorner==1&corner==0
+106201 100621 Go, Go, Mun! | Recovery0.055,TargetSpeed0.25 |dur 5.0 |  | distance_rate>=50&phase==1&order>=3&order_rate<=70
+106201 900621 Go, Go, Mun! | Recovery0.015,TargetSpeed0.05 |dur 3.0 |  | distance_rate>=50&phase==1&order>=3&order_rate<=70
+106401 100641 Keep Pushing Ahead | Recovery0.055,TargetSpeed0.25 |dur 6.0 |  | distance_rate>=50&order_rate_in20_continue==1
+106401 900641 Keep Pushing Ahead | Recovery0.015,TargetSpeed0.05 |dur 3.6 |  | distance_rate>=50&order_rate_in20_continue==1
+106501 100651 Hands in the Air Like Ya Don't Care! | TargetSpeed0.25 |dur 6.0 |  | distance_type==1&phase_laterhalf_random==1&order_rate<=50@distance_type==2&phase_laterhalf_random==1&order_rate<=50
+106501 100651 Hands in the Air Like Ya Don't Care! | TargetSpeed0.25 |dur 5.0 |  | distance_type==3&phase_laterhalf_random==1&order_rate<=50@distance_type==4&phase_laterhalf_random==1&order_rate<=50
+106501 900651 Hands in the Air Like Ya Don't Care! | TargetSpeed0.05 |dur 3.6 |  | distance_type==1&phase_laterhalf_random==1&order_rate<=50@distance_type==2&phase_laterhalf_random==1&order_rate<=50
+106501 900651 Hands in the Air Like Ya Don't Care! | TargetSpeed0.05 |dur 3.0 |  | distance_type==3&phase_laterhalf_random==1&order_rate<=50@distance_type==4&phase_laterhalf_random==1&order_rate<=50
+106601 100661 Turbo BLAST! | TargetSpeed0.15 |dur 13.0 |  | distance_rate>=34&distance_rate<=36&order==1&bashin_diff_behind>=1
+106601 100661 Turbo BLAST! | CurSpeed-0.05 |dur 500.0 |  | phase==3&is_activate_other_skill_detail==1
+106601 900661 Turbo BLAST! | TargetSpeed0.035 |dur 10.4 |  | distance_rate>=34&distance_rate<=36&order==1&bashin_diff_behind>=1
+106601 900661 Turbo BLAST! | CurSpeed-0.05 |dur 500.0 |  | phase==3&is_activate_other_skill_detail==1
+106701 100671 Eternal Encompassing Shine | TargetSpeed0.45 |dur 5.0 |  | is_last_straight_onetime==1&order>=2&order<=5&distance_diff_top<=5
+106701 100671 Eternal Encompassing Shine | TargetSpeed0.35 |dur 5.0 |  | is_last_straight_onetime==1&order>=2&order<=5&distance_diff_top>5
+106701 900671 Eternal Encompassing Shine | TargetSpeed0.25 |dur 3.0 |  | is_last_straight_onetime==1&order>=2&order<=5&distance_diff_top<=5
+106701 900671 Eternal Encompassing Shine | TargetSpeed0.15 |dur 3.0 |  | is_last_straight_onetime==1&order>=2&order<=5&distance_diff_top>5
+106702 110671 Rain Cloud Bolt | TargetSpeed0.35,Recovery0.035 |dur 5.0 |  | distance_rate>=40&distance_rate<=50&order_rate>=40&order_rate<=80
+106702 910671 Rain Cloud Bolt | TargetSpeed0.15,Recovery0.005 |dur 3.0 |  | distance_rate>=40&distance_rate<=50&order_rate>=40&order_rate<=80
+106801 100681 Victory Cheer! | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | phase==2&straight_front_type==2&order<=2
+106801 100681 Victory Cheer! | TargetSpeed0.25 |dur 5.0 |  | distance_rate>=50&corner==3&order<=2
+106801 900681 Victory Cheer! | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | phase==2&straight_front_type==2&order<=2
+106801 900681 Victory Cheer! | TargetSpeed0.05 |dur 3.0 |  | distance_rate>=50&corner==3&order<=2
+106802 110681 Bring on the Banquet! | CurSpeedDecel0.35,Accel0.1 |dur 4.0 |  | phase>=2&corner!=0&remain_distance>=600&order<=3
+106802 910681 Bring on the Banquet! | CurSpeedDecel0.15,Accel0.05 |dur 2.4 |  | phase>=2&corner!=0&remain_distance>=600&order<=3
+106901 100691 Ambition to Surpass the Sakura | TargetSpeed0.35 |dur 5.0 |  | remain_distance<=300&order_rate<=40&bashin_diff_infront<=1
+106901 900691 Ambition to Surpass the Sakura | TargetSpeed0.15 |dur 3.0 |  | remain_distance<=300&order_rate<=40&bashin_diff_infront<=1
+107101 100711 A Lifelong Dream, A Moment's Flight | TargetSpeed0.45,Recovery-0.01 |dur 4.0 |  | is_finalcorner==1&corner==0&bashin_diff_behind<=1
+107101 900711 A Lifelong Dream, A Moment's Flight | TargetSpeed0.25,Recovery-0.01 |dur 2.4 |  | is_finalcorner==1&corner==0&bashin_diff_behind<=1
+107201 100721 Peerless Dance of Flowering Flames | TargetSpeed0.35 |dur 5.0 | is_finalcorner==1&change_order_onetime<0 | remain_distance<=300&order_rate<=40
+107201 900721 Peerless Dance of Flowering Flames | TargetSpeed0.15 |dur 3.0 | is_finalcorner==1&change_order_onetime<0 | remain_distance<=300&order_rate<=40
+107401 100741 Lovely Spring Breeze | TargetSpeed0.15 |dur 5.0 |  | distance_rate>=50&order_rate>=40&order_rate<=80
+107401 900741 Lovely Spring Breeze | TargetSpeed0.035 |dur 3.0 |  | distance_rate>=50&order_rate>=40&order_rate<=80
+107801 100781 Sunny Breeze | Accel0.2 |dur 8.0 | distance_rate>=50&order_rate_out20_continue==1 | is_finalcorner_laterhalf==1&distance_diff_rate<=50&order==2
+107801 100781 Sunny Breeze | Accel0.1 |dur 8.0 | distance_rate>=50&order_rate_out20_continue==1 | is_finalcorner_laterhalf==1&distance_diff_rate<=50
+107801 900781 Sunny Breeze | Accel0.07 |dur 4.8 | distance_rate>=50&order_rate_out20_continue==1 | is_finalcorner_laterhalf==1&distance_diff_rate<=50&order==2
+107801 900781 Sunny Breeze | Accel0.05 |dur 4.8 | distance_rate>=50&order_rate_out20_continue==1 | is_finalcorner_laterhalf==1&distance_diff_rate<=50
+108701 100871 Silent Letter | TargetSpeed0.25,Accel0.3 |dur 5.0 |  | remain_distance<=400&order<=2&overtake_target_time>=1
+108701 900871 Silent Letter | TargetSpeed0.05,Accel0.1 |dur 3.0 |  | remain_distance<=400&order<=2&overtake_target_time>=1
+109801 100981 Luck Runs My Way | TargetSpeed0.25,TargetSpeed0.05,Accel0.05 |dur 5.0 |  | phase_laterhalf_random==1
+109801 900981 Luck Runs My Way | TargetSpeed0.05 |dur 3.0 |  | phase_laterhalf_random==1
+109901 100991 Shine On, Tomakomai! ☆ | Accel0.4 |dur 4.0 | phase==1&blocked_side_continuetime>=2&corner!=0 | is_lastspurt==1&order_rate<=40&order_rate>=30&ground_type==2&lastspurt==2
+109901 100991 Shine On, Tomakomai! ☆ | Accel0.2 |dur 4.0 | phase==1&blocked_side_continuetime>=2&corner!=0 | is_lastspurt==1&order_rate<=40&order_rate>=30&ground_type==2
+109901 900991 Shine On, Tomakomai! ☆ | Accel0.07 |dur 2.4 | phase==1&blocked_side_continuetime>=2&corner!=0 | is_lastspurt==1&order_rate<=40&order_rate>=30&ground_type==2
+110001 101001 Never Say Never | TargetSpeed0.25,CurSpeedDecel0.25 |dur 5.0 |  | remain_distance>=299&remain_distance<=301&order_rate>=20&order_rate<=40&distance_diff_top<=5&ground_type==2
+110001 101001 Never Say Never | TargetSpeed0.25 |dur 5.0 |  | remain_distance>=299&remain_distance<=301&order_rate>=20&order_rate<=40
+110001 901001 Never Say Never | TargetSpeed0.05,CurSpeedDecel0.05 |dur 3.0 |  | remain_distance>=299&remain_distance<=301&order_rate>=20&order_rate<=40&distance_diff_top<=5&ground_type==2
+110001 901001 Never Say Never | TargetSpeed0.05 |dur 3.0 |  | remain_distance>=299&remain_distance<=301&order_rate>=20&order_rate<=40
