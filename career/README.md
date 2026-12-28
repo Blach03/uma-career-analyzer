@@ -2,7 +2,7 @@
 
 Analiza całych karier Umamusume (Global) zapisanych przez umadump: co było do wyboru w każdej turze, co dało najwięcej oceny, czy tokeny i boginie w Grand Masters były dobrze dobrane, oraz osobno ocena konia pod PvP.
 
-Potrzebny Python 3 z numpy. Bez argumentu narzędzie bierze **najnowszą** karierę z `Pobrane/career_data` (folder albo `.jsonl.gz`).
+Potrzebny Python 3 z numpy. Bez argumentu narzędzie bierze **najnowszą** karierę z `Pobrane/career_data` (folder albo `.jsonl.gz`). Inny folder ustawisz w `data/config.json`, linia `career_dir` ([instrukcja](../README.md#gdzie-są-dane-z-umadump)).
 
 | Komenda | Co robi |
 |---|---|

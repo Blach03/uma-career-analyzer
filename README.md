@@ -19,6 +19,24 @@ cd draft       # Uma Draft Advisor
 
 Aktualną listę opcji pokażą `python tools/career.py --help` i `python draft.py --help`.
 
+## Gdzie są dane z umadump
+
+Domyślnie oba narzędzia szukają danych w folderze Pobrane (`Downloads`). Jeśli masz je gdzie indziej:
+
+**Career** – zmień jedną linię, `career_dir` na początku pliku [`career/data/config.json`](career/data/config.json):
+```json
+"career_dir": "D:/umadump/career_data",
+```
+- Podaj ścieżkę do samego folderu `career_data`, czyli tego, w którym leżą foldery karier albo pliki `.jsonl.gz`.
+- Używaj ukośników `/` (albo podwójnych `\\`). Pojedynczy `\` zepsuje plik. Spacje w ścieżce są w porządku.
+- Komenda `talia` czyta też `support_card_data.json`, `card_data.json` i `friend_data.json`. Muszą leżeć **obok** folderu `career_data`, czyli w tym przykładzie w `D:/umadump`.
+- Sprawdzenie (z folderu `career`): `python tools/career.py lista` powinno pokazać Twoje kariery.
+
+**Draft** – nic nie trzeba zmieniać w plikach, podaj ścieżkę przy imporcie koni (z folderu `draft`):
+```
+python tools/import_owned.py --src "D:/umadump/card_data.json"
+```
+
 ---
 
 # Career Analyzer (`career/`)
