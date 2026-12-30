@@ -7,8 +7,5 @@
   "double_wit": {"a": 9, "b": 11, "src": "umasim 45% (friendship na Wit)"},
   "passion_len": {"3": 6, "4": 2, "5": 1, "6": 1, "src": "umasim; kamigame: 2-6 tur. Liczone razem z turą zdobycia"},
   "passion_extend": 0.2,
-  "rest": {"70": 0.25, "50": 0.625, "30": 0.10, "30bad": 0.025},
-  "chain_rate": 0.22,
-  "chara_rate": 0.25,
-  "mood_down": 0.05
+  "rest": {"70": 0.25, "50": 0.625, "30": 0.10, "30bad": 0.025}
 }

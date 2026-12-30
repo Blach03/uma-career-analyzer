@@ -131,6 +131,9 @@ class Career:
     def __init__(self, path):
         self.path = Path(path)
         self.snaps, self.events, self.log, self.veteran, self.manifest = _read(path)
+        for e in self.events:                               # umadump włączony już w trakcie kariery: wcześniejsze eventy nie mają numeru tury
+            if e.get("turn") is None:
+                e["turn"] = self.snaps[0][0] - 1            # wiadomo tylko, że były przed pierwszym zapisem
         last = _ci(self.snaps[-1][2])
         self.card, self.scenario = last["card_id"], last["scenario_id"]
         self.name = db()["cards"].get(self.card, {}).get("name", str(self.card))

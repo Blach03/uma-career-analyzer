@@ -4,11 +4,12 @@ Czas idzie wspólnie dla wszystkich przebiegów, więc tura jest liczbą, a stan
 Kolory: 0 czerwona, 1 niebieska, 2 żółta. Typy: 0-4 staty, 5 SP.
 Nic tu nie zna prawdziwej przyszłości: z góry wiadomo tylko to, co wie gracz (kalendarz celów, obóz letni, koniec roku).
 """
-import json
+import functools, json, math
 import numpy as np
 from load import ROOT, db, STATS
 from cards import BASE, TE, EDISC, BLUE, YEV, YCH
 from rating import SC
+import events as EV
 import raceodds as RO
 
 SCF = np.array(SC, float)
@@ -29,6 +30,18 @@ TYPE_CDF = np.array(TYPE_CDF)
 GOALS_STAT, GOAL_SP = 3, {100: 45, 200: 35, 300: 35}
 DEAD_COST = 20000.0                                      # dla strategii: koszt zakończenia kariery przez brak fanów
 INF_E, INF_P = 20, .85                                   # infirmary: energia i szansa wyleczenia
+# level ulta (tylko tryb oceny): eventy Valentine's Day, Fan Fest, Holiday Season; Fan Fest wymaga też bondu z Akikawą
+ULT_FANS = {51: 60000, 55: 70000, 72: 120000}            # progi z poradników; konie dirtowe mają niższe
+ULT_FANS_DIRT = {51: 40000, 55: 60000, 72: 80000}
+AKI_T, AKI_BOND = 55, 60
+AKI_TRAIN, AKI_RACE, AKI_WBC = 7, 4, 5                   # bond: wspólny trening, obowiązkowy wyścig, Growth Race / WBC / SWBC (z 8 zapisanych karier)
+AKI_P = .80                                              # szansa, że stoi na którymś treningu (z tych samych karier); w lecie jej nie ma
+AKI_Q = .30                                              # dla strategii: szansa na trafienie wspólnego treningu w jednej turze
+ULT_RACE = 0.5                                           # dla strategii: waga fanów z wyścigu opcjonalnego w drodze do progów levelu ulta
+# eventy konia (średnio, z 12 karier): od tury -> szansa na +10 do statystyki, +10 energii, mood w górę, mood w dół, SP na turę
+CHARA = {2: (.21, .05, .015, 0, .2), 13: (.38, .04, .055, 0, 1.4), 25: (.20, .03, .02, .035, .8), 41: (.13, .02, .005, .04, .35), 49: (.18, .035, .005, .025, .25), 65: (.20, .025, .02, .03, .25), 75: (0, 0, 0, 0, 0)}
+CARD_P, CARD_A, CARD_N = .30, .30, 15.0                  # szansa eventu karty na turę = CARD_P * (zostało / CARD_N) ^ CARD_A
+RAF_E = 18.0                                             # raffle po turze 49 daje średnio tyle energii: wybór w T49 już to uwzględnia
 CLOCKS = 3                                               # ile razy można powtórzyć nieudany wyścig z celu
 
 # parametry strategii używanej w losowanych przyszłościach (dobrane przez tools/tune.py, zapis w data/policy.json)
@@ -36,6 +49,7 @@ P0 = {"ve": 4.2, "vk": .55, "bond": 3.0, "gbond": 3.0, "hint": 24.0, "fpen": 90.
       "G": 190.0, "aR": 150.0, "aB": 170.0, "aY": 170.0, "kR": 2.2, "kB": 1.6, "kY": 1.2, "ye": 60.0,
       "s1": .55, "s5": .5, "sm": .06, "tok": 26.0, "typ": .9, "pas": 150.0, "unl": 60.0,
       "hold": 25.0, "holdR": 60.0, "out": 45.0, "mood": 45.0, "race": 0.0, "fan": 120.0,
+      "evE": 1.4,                                             # wybory w eventach: ile razy energia jest tam więcej warta niż w `ve`
       "secW": 10.0, "secH": 9.0, "secK": 300.0}               # secret event: ile tur wcześniej zbierać / trzymać czerwoną, wartość zachowania Godolphin
 
 
@@ -50,9 +64,9 @@ def load_policy():
 class Env:
     """Wszystko, co stałe w danej karierze: talia, kalendarz, szanse, wagi."""
 
-    def __init__(self, deck, mandatory, caps, odds, sp_rate=1.72, hint=24.0, policy=None, off=()):
+    def __init__(self, deck, mandatory, caps, odds, sp_rate=1.72, hint=24.0, policy=None, off=(), known=False):
         self.d, self.mand, self.caps, self.o = deck, mandatory, np.array(caps, float), odds
-        self.races, self.proj, self.mr, self.fg, self.gmax = {}, {}, {}, [], {}     # wypełnia raceodds.attach
+        self.races, self.proj, self.mr, self.fg, self.gmax, self.wf, self.risk = {}, {}, {}, [], {}, {}, {}     # wypełnia raceodds.attach
         self.sec = None                                      # secret event tego konia (data/secret_events.json), też z attach
         self.sp_rate, self.hint = sp_rate, hint
         self.p = policy or load_policy()
@@ -60,13 +74,16 @@ class Env:
         self.w = np.full(5, 4.6)
         self.rb = 1 + deck.race_bonus / 100
         self.g = deck.goddess                                # pozycja karty Progenitors albo None
-        self.nchain = sum((3 if s["rarity"] == 3 else 2) for i, s in enumerate(deck.S) if deck.kind[i] == 1) + 5
+        self.ce = EV.Deck(deck, known)                       # eventy kart; known=False: przeciętne (porównanie talii nie faworyzuje kart, które już grałeś)
+        self.insp = EV.inspiration(None)                     # inspiracje T31 i T55; ev.make_env podstawia sparki rodziców
+        self.ny = NY                                         # wybory z eventów noworocznych: {25: opcje, 40: opcje, 49: opcje}
         self.norm = np.array([i for i in range(deck.n) if deck.kind[i] == 1])
         self.free = {t: t not in mandatory for t in range(1, 80)}
         self.last = 78
         self.goal = None                                     # tryb PvP: cele {"sta", "pow", "wit", "sp"} i "k" = mnożnik ceny SP; None = sama ocena
         self.w0 = self.traj = None                           # tryb PvP: wagi z samej oceny i przewidywany przebieg statystyk i SP [80,6]
         self.spr = sp_rate                                   # typowa cena 1 SP dla strategii (w trybie PvP z karą za brak do celu)
+        self.ult = None                                      # tryb oceny: {"v": punkty za level ulta, "base": punkty za obecny level, "fans": progi}
         self.plan = None                                     # eksperyment: (tura, program) = przed tą turą bez wyścigów, w niej ten wyścig
         self.ghost = None                                    # eksperyment: (od, do, dodatkowy % treningu, poziom pasywów R, B, Y)
         self.force = None                                    # eksperyment: kolejne boginie z góry, np. (0, 1, 2)
@@ -79,6 +96,11 @@ class Env:
         return sum(self.free.get(x, False) for x in range(t + 1, t + 1 + n) if x <= 77)
 
 
+# [statystyki 5, SP, energia, mood, hint, max energia, bond, reszta]; T25: jedna statystyka zależy od konia
+_o = lambda st=(0, 0, 0, 0, 0), sp=0, en=0: np.array(list(st) + [sp, en, 0, 0, 0, 0, 0], float)
+NY = {25: np.array([_o((5,) * 5), _o(en=20), _o(sp=20)]), 40: np.array([_o((0, 0, 10, 0, 0)), _o((0, 0, 0, 10, 0))]), 49: np.array([_o(en=30), _o((8,) * 5), _o(sp=35)])}
+
+
 def init(env, M):
     d = env.d
     z = lambda *s: np.zeros((M,) + s)
@@ -86,8 +108,9 @@ def init(env, M):
          "pts": z(5), "n": np.zeros(M, int), "col": np.full((M, 8), -1), "typ": np.zeros((M, 8), int), "c1c": np.full((M, 4), -1),
          "c1t": np.zeros((M, 4), int), "F": z(6), "wis": np.full(M, -1), "glv": np.zeros((M, 3), int), "act": np.full(M, -1),
          "pas": np.zeros(M, int), "unl": np.zeros(M, bool), "met": np.zeros(M, bool), "outs": np.zeros((M, 3), bool), "fin": np.zeros(M, int),
-         "charm": np.zeros(M, bool), "fans": z() + 1, "dead": np.zeros(M, bool), "dv": z(), "chain": np.full(M, env.nchain), "fc": z(d.n), "races": np.zeros(M, int),
+         "charm": np.zeros(M, bool), "fans": z() + 1, "dead": np.zeros(M, bool), "dv": z(), "ceu": np.zeros((M, env.ce.n), bool), "cap": np.tile(env.caps, (M, 1)), "fc": z(d.n), "races": np.zeros(M, int),
          "hc": z(d.n), "pos": np.full((M, d.n), 5), "hintc": np.zeros((M, d.n), bool), "oc": np.zeros((M, NA), int), "ot": np.zeros((M, NA), int), "ok": np.ones((M, NA), int),
+         "ak": z(), "apos": np.full(M, 5),
          "pp": np.zeros(M, int)}                             # -1 Practice Poor, 1 Practice Perfect ○, 2 ◎
     for k in STAT_KEYS:
         s[k] = z()
@@ -95,7 +118,7 @@ def init(env, M):
     return s
 
 
-STAT_KEYS = ("k_rest", "k_race", "k_fail", "k_fr", "k_god", "k_pas", "k_tr", "k_hint", "k_dead", "k_win", "k_sec", "k_cure", "k_secr")
+STAT_KEYS = ("k_rest", "k_race", "k_fail", "k_fr", "k_god", "k_pas", "k_tr", "k_hint", "k_dead", "k_win", "k_sec", "k_cure", "k_secr", "k_ult", "k_n25_0", "k_n25_1", "k_n25_2", "k_n49_0", "k_n49_1", "k_n49_2")
 
 
 def take(s, idx):
@@ -106,7 +129,7 @@ def add_stats(env, s, g):
     """g [M,5] surowe punkty; powyżej 1200 połowa, z limitem."""
     x = s["S"]
     raw = np.where(x > 1200, 1200 + (x - 1200) * 2, x) + g
-    s["S"] = np.minimum(env.caps, np.maximum(1, np.where(raw > 1200, 1200 + (raw - 1200) / 2, raw)))
+    s["S"] = np.minimum(s["cap"], np.maximum(1, np.where(raw > 1200, 1200 + (raw - 1200) / 2, raw)))
 
 
 def add_all(env, s, v, m=None):
@@ -192,6 +215,8 @@ def score(env, s):
     v = np.interp(s["S"], np.arange(len(SCF)), SCF).sum(1)
     if env.goal:
         v = v + goal_value(env.goal, s["S"], s["sp"])
+    if env.ult:
+        v = v + env.ult["base"] + env.ult["v"] * s["k_ult"]
     return np.where(s["dead"], s["dv"], v + s["sp"] * env.sp_rate + s["hv"] * env.hint)
 
 
@@ -202,6 +227,35 @@ def kill(env, s, m):
         s["dv"] = np.where(m, score(env, s), s["dv"])
         s["dead"] = s["dead"] | m
         s["k_dead"] += m
+
+
+def aki_free(env, t):
+    """Bond z Akikawą, który przyjdzie sam po turze t, a przed Fan Fest (obowiązkowe wyścigi, Growth Race, WBC)."""
+    return AKI_RACE * sum(t < x < AKI_T for x in env.mand) + AKI_WBC * sum(t <= x < AKI_T for x in YEAR_END)
+
+
+@functools.lru_cache(None)
+def _aki_p(n):
+    """[k] = szansa, że dokładnie k-1 z n późniejszych tur da wspólny trening, czyli że to kliknięcie rozstrzygnie."""
+    return np.array([0.0] + [math.comb(n, k) * AKI_Q ** k * (1 - AKI_Q) ** (n - k) for k in range(12)])
+
+
+def aki_value(env, s, t):
+    """Wartość [M] jednego wspólnego treningu z Akikawą w turze t – tylko do sterowania strategią."""
+    if not env.ult or t >= AKI_T:
+        return np.zeros(len(s["E"]))
+    k = np.ceil(np.maximum(0, AKI_BOND - s["ak"] - aki_free(env, t)) / AKI_TRAIN).astype(int)
+    n = sum(env.free.get(x, False) and x not in SUMMER for x in range(t + 1, AKI_T))
+    return max(0.0, env.ult["v"] + .8 * env.p["mood"] - 25 * env.spr + 20) * _aki_p(n)[np.minimum(k, 11)]
+
+
+def ult_short(env, s, t):
+    """Ilu fanów [M] zabraknie do kolejnych progów levelu ulta po samych obowiązkowych wyścigach: lista po progach."""
+    out = []
+    for u, need in env.ult["fans"].items():
+        if u > t:
+            out.append(np.maximum(0, need - s["fans"] - sum(r.fan[0] for q, r in env.mr.items() if t < q < u) - sum(f for q, f in env.wf.items() if t <= q < u)))
+    return out
 
 
 def secret_value(env, t):
@@ -296,31 +350,18 @@ def begin(env, s, t, R):
     d, o, M = env.d, env.o, len(s["E"])
     sm = t in SUMMER
     gh = env.gh(t)
-    if env.goal:
-        s["sp"] += SP_TURN
-    # eventy kart
-    if not sm and t < 74:
-        y = np.maximum(s["glv"][:, 2], gh[3])
-        off = "Yevent" in env.off
-        ch = 0 if off else YCH[y]
-        m = (R["ev"][:, 0] < o["chain_rate"] * (1 + ch / 100)) & (s["chain"] > 0)
-        s["chain"] = s["chain"] - m
-        k = 1 + (0 if off else YEV[y]) / 100
-        c = env.norm[(R["ev"][:, 1] * len(env.norm)).astype(int)]
+    s["sp"] += SP_TURN
+    if not sm and t < 75:
+        card_event(env, s, t, R, gh)
+    if not sm and t > 1:                                         # eventy konia
+        q = CHARA[max(k for k in CHARA if k <= max(2, t))]
+        U = R["ev"]
         g = np.zeros((M, 5))
-        tp = np.where(R["ev"][:, 2] < .5, np.maximum(0, d.type[c]), (R["ev"][:, 3] * 5).astype(int))
-        g[np.arange(M), tp] = 11.5 * k * m
+        g[np.arange(M), (U[:, 7] * 5).astype(int)] = 10 * (U[:, 6] < q[0])
         add_stats(env, s, g)
-        energy(s, m * (R["ev"][:, 4] < .42) * 10 * k)
-        s["mood"] = np.minimum(5, s["mood"] + (m & (R["ev"][:, 5] < .25)))
-        s["hv"] += m * .35
-        s["bond"][np.arange(M), c] = np.minimum(100, s["bond"][np.arange(M), c] + 6 * m)
-        # eventy konia
-        m = R["ev"][:, 6] < o["chara_rate"]
-        g = np.zeros((M, 5))
-        g[np.arange(M), (R["ev"][:, 7] * 5).astype(int)] = 10 * m
-        add_stats(env, s, g)
-        s["mood"] = np.maximum(1, s["mood"] - (R["ev"][:, 8] < o["mood_down"]))
+        energy(s, 10 * (U[:, 10] < q[1]))
+        s["mood"] = np.clip(s["mood"] + (U[:, 8] < q[2]) - (U[:, 11] < q[3]), 1, 5)
+        s["sp"] += q[4]
     if env.g is not None:
         b = s["bond"][:, env.g]
         m = s["met"] & ~s["unl"] & (R["ev"][:, 9] < np.where(b >= 60, o["unlock_high"], o["unlock_low"])) & (t not in env.mand) & (not sm)
@@ -331,33 +372,44 @@ def begin(env, s, t, R):
             s["unl"] |= m
             start_passion(s, m, R["plen"], o)
     if t == 25:
-        low = s["E"] <= s["mE"] - 20
-        energy(s, low * 20)
-        s["sp"] += ~low * 20
+        i = pick(env, s, t, env.ny[25], s["unl"] * (15 * d.evrec[env.g] if env.g is not None else 0))
+        for k in range(3):
+            s[f"k_n25_{k}"] = (i == k) * 1.0
         if env.g is not None:
             energy(s, s["unl"] * 15 * d.evrec[env.g])
-            s["sp"] += s["unl"] * 33
+            s["sp"] += s["unl"] * int(25 * d.eveff[env.g] + 1e-9)
             s["hv"] += s["unl"] * 4
     if t == 49:
-        low = s["E"] <= 45
-        energy(s, low * 30)
-        add_all(env, s, 8, ~low)
-        energy(s, 20)
-        s["mood"] = np.minimum(5, s["mood"] + 1)
-        add_all(env, s, 5)
+        i = pick(env, s, t, env.ny[49], RAF_E)
+        for k in range(3):
+            s[f"k_n49_{k}"] = (i == k) * 1.0
+    if t == 40:
+        pick(env, s, t, env.ny[40])
     if t in (41, 65):
         add_random(env, s, R["any"], 5, np.full(M, 3))
+    if t in env.insp:                                             # inspiracja: niebieskie sparki rodziców i trochę z wyścigowych
+        v, c = env.insp[t]
+        s["cap"] = s["cap"] + c
+        add_stats(env, s, np.broadcast_to(v, (M, 5)))
+    if env.ult and t in env.ult["fans"]:                          # level ulta
+        ok = s["fans"] >= env.ult["fans"][t]
+        if t == AKI_T:
+            ok = ok & (s["ak"] >= AKI_BOND)
+            s["sp"] += ~ok * 25
+            energy(s, ~ok * -5)
+            s["mood"] = np.minimum(5, s["mood"] + ok)
+        s["k_ult"] += ok
     if env.sec and t == env.sec["status"]["tura"]:                # pewny zły status (Practice Poor) i spadek nastroju
         s["pp"][:] = -1
         s["mood"] = np.maximum(1, s["mood"] + env.sec["status"]["mood"])
-    if t in (31, 55):
-        add_all(env, s, 16)
     if t in env.mand:
         s["pos"][:] = 5
     else:
         s["pos"] = (R["pos"][:, :, None] > d.place[None]).sum(2)
     if env.g is not None and t < 3:
         s["pos"][:, env.g] = 5
+    if env.ult:
+        s["apos"] = np.where(R["aki"] < AKI_P, (R["aki"] / AKI_P * 5).astype(int), 5) if t not in env.mand and not sm and t > 1 else np.full(M, 5)
     bl = 0 if "Bhint" in env.off else BLUE[np.maximum(s["glv"][:, 1], gh[2])]
     s["hintc"] = (R["hint"] < d.hintp[None] * (1 + np.asarray(bl) / 100)[..., None]) & (s["pos"] < 5)
     # tokeny: 5 treningów = kolory 2+2+1, odpoczynek / wyjście / wyścig = każdy inny kolor
@@ -371,6 +423,96 @@ def begin(env, s, t, R):
     s["ok"][:, 4] = np.where(R["dbl"][:, 3] < o["double_wit"], 2, 1)
     s["ok"][:, INF] = 0                                          # nie wiadomo, czy infirmary daje fragment; przyjęte: nie
     s["known"] = False
+
+
+def pick(env, s, t, G, soon=0.0):
+    """Wybór w evencie: G [opcja, 12] albo [M, opcja, 12]. Strategia bierze najwyższą wartość przy obecnym stanie; soon = energia, która zaraz i tak przyjdzie."""
+    i = pick_best(env, s, t, G, soon)
+    give(env, s, G[i] if G.ndim == 2 else G[np.arange(len(i)), i])
+    return i
+
+
+def pick_best(env, s, t, G, soon=0.0):
+    G = G[None] if G.ndim == 2 else G
+    E = np.minimum(s["mE"], s["E"] + soon)
+    ws = np.where(s["S"] >= s["cap"], 0, env.w[None])
+    v = np.einsum("mok,mk->mo", np.broadcast_to(G[:, :, :5], (len(E),) + G.shape[1:2] + (5,)), ws) + G[:, :, 5] * env.spr + G[:, :, 8] * env.hint + G[:, :, 11]
+    v = v + env.p["evE"] * (VE(env, s, E[:, None] + G[:, :, 6], t) - VE(env, s, E, t)[:, None]) + G[:, :, 10] * env.p["bond"] * max(0, (60 - t) / 60)
+    v = v + np.where(G[:, :, 7] > 0, (s["mood"] < 5)[:, None], G[:, :, 7] < 0) * G[:, :, 7] * env.p["mood"] * min(1, (77 - t) / 6)
+    return v.argmax(1)
+
+
+def give(env, s, g, u=None, k=1.0):
+    """Dodaje nagrody g [M, 12]; mood może być ułamkiem (szansą) – wtedy rozstrzyga u [M]."""
+    k = np.broadcast_to(np.asarray(k, float), len(g))
+    add_stats(env, s, g[:, :5] * k[:, None])
+    s["sp"] = s["sp"] + g[:, 5] * k
+    s["mE"] = s["mE"] + g[:, 9]
+    energy(s, g[:, 6] * np.where(g[:, 6] > 0, k, 1))
+    md = np.sign(g[:, 7]) * ((np.abs(g[:, 7]) > u) if u is not None else (np.abs(g[:, 7]) >= .5))
+    s["mood"] = np.clip(s["mood"] + md.astype(int), 1, 5)
+    s["hv"] = s["hv"] + g[:, 8] + g[:, 11] / env.hint
+
+
+def card_event(env, s, t, R, gh):
+    """Najwyżej jeden event karty na turę: łańcuch karty po kolei albo rzadszy event losowy; strategia wybiera najlepszą opcję."""
+    c, U, M = env.ce, R["ev"], len(s["E"])
+    if not c.n:
+        return
+    ready = np.where(c.prev >= 0, s["ceu"][:, c.prev], True)
+    left = np.where(s["ceu"], 0, c.w)
+    y = np.maximum(s["glv"][:, 2], gh[3])
+    off = "Yevent" in env.off
+    p = CARD_P * (left.sum(1) / CARD_N) ** CARD_A * (1 + (0 if off else YCH[y]) / 100)
+    m = np.nonzero(U[:, 0] < p)[0]
+    if not len(m):
+        return
+    w = np.cumsum((left * ready)[m], 1)
+    e = np.minimum(c.n - 1, (w <= (U[m, 1] * w[:, -1])[:, None]).sum(1))
+    sub = {k: s[k][m] for k in ("S", "E", "mE", "mood", "cap", "sp", "hv")}
+    G = c.G[e]
+    i = pick_best(env, sub, t, G)
+    g = G[np.arange(len(m)), i]
+    give(env, sub, g, U[m, 5], 1 + (0 if off else YEV[y[m]]) / 100)
+    for k, v in sub.items():
+        s[k][m] = v
+    s["ceu"][m, e] = True
+    q = c.card[e]
+    s["bond"][m, q] = np.minimum(100, s["bond"][m, q] + g[:, 10] + 2 * s["charm"][m])
+
+
+def outcome(env, s, t, o, R, card=None):
+    """Dopisuje do stanu jeden konkretny wynik wyboru w evencie (events.outcome). card = karta, z której jest event."""
+    d, M = env.d, len(s["E"])
+    give(env, s, np.tile(np.array(o["st"] + [o["sp"], o["en"], o["mood"], o["hint"], o["maxe"], 0, sum(EV.STATUS.get(x, 0) for x in o["status"])], float), (M, 1)))
+    if o["rnd"][0]:
+        add_random(env, s, R["any"], np.full(M, o["rnd"][1]), np.full(M, o["rnd"][0]))
+    for k, v in o["bond"].items():
+        if int(k) == EV.AKIKAWA:
+            s["ak"] = np.minimum(100, s["ak"] + v)
+        for i in range(d.n):
+            if int(k) in (d.S[i]["chara"], d.ids[i]):
+                s["bond"][:, i] = np.minimum(100, s["bond"][:, i] + v)
+    for x in o["status"]:
+        if x == 8:
+            s["charm"][:] = True
+        elif x in (6, 10, 11):
+            s["pp"][:] = {6: -1, 10: 1, 11: 2}[x]
+        elif x == 102:
+            start_passion(s, np.ones(M, bool), R["plen"], env.o)
+    if o["end"] and card in d.ids:
+        s["ceu"][:, (env.ce.card == d.ids.index(card)) & (env.ce.w == 1)] = True
+    if o["tok"] and o["god"] is not None:
+        add_token(env, s, np.ones(M, bool), np.full(M, o["god"]), (R["cr"][:, 2, 2] * 6).astype(int), R["cr"][:, 2], R["tie"])
+
+
+def raffle(env, s, u):
+    """Raffle po turze 49 (bez wyboru)."""
+    k = np.minimum(3, (u[:, None] > EV.raffle()[None]).sum(1))
+    st, en, md = np.array([x[2] for x in EV.RAFFLE], float)[k].T
+    add_stats(env, s, np.repeat(st[:, None], 5, 1))
+    energy(s, en)
+    s["mood"] = np.clip(s["mood"] + md.astype(int), 1, 5)
 
 
 def start_passion(s, m, u, o):
@@ -409,7 +551,7 @@ def evaluate(env, s, t, act):
     else:                                                        # tryb PvP: każda przyszłość ma własne braki do celów
         x = goal_weights(env, s, t)
         ww, sr = env.w0[None] + x[:, :5], env.sp_rate + x[:, 5]
-    ws = np.where(s["S"] >= env.caps, 0, ww)
+    ws = np.where(s["S"] >= s["cap"], 0, ww)
     val = (g[:, :, :5] * ws[:, None]).sum(2) + g[:, :, 5] * sr[:, None]
     onf = on.astype(float)
     # bond i hinty
@@ -440,6 +582,8 @@ def evaluate(env, s, t, act):
         fst = np.where(s["met"], 0, p["unl"])
         gb = np.clip(60 - s["bond"][:, env.g], 0, 4 + ch[:, 0]) * p["gbond"] * (~s["unl"]) * left
         v = v + gx * (np.where(s["met"], pe * pv, 0) + fst + gb)[:, None]
+    if env.ult and t < AKI_T:
+        v = v + aki_value(env, s, t)[:, None] * (s["apos"][:, None] == np.arange(5))
     U = np.full((M, NA), -1e9)
     rk = np.zeros(M, int)
     base = VE(env, s, E, t)[:, None]
@@ -470,14 +614,17 @@ def evaluate(env, s, t, act):
         if env.races.get(t):
             D, L = RO.deficit(env, s["fans"], t)
             short = D > 0
-            q, n = RO.later(env, s["fans"], D, L, t) if short.any() else (0, 0)
             V = []
+            gap = ult_short(env, s, t) if env.ult and ULT_RACE else []
             for r in env.races[t]:
                 c = r.at(s["S"], mood)
-                st, sp, en, _ = r.expect(c)
+                st, sp, en, fa_ = r.expect(c)
                 x = (st * env.rb * 4.6 + sp * env.rb * sr) * np.where(red, 1.35, 1) + VE(env, s, E + en, t) - base[:, 0]
                 if short.any():
-                    x = x + np.where(short, r.reach(c, D) * (DEAD_COST * q + p["fan"] / np.sqrt(np.maximum(1, n))), 0)
+                    q, part, n = RO.fan_gain(env, s["fans"], D, L, t, r, c)
+                    x = x + DEAD_COST * q + p["fan"] * part / np.sqrt(n)
+                for D_ in gap:                                       # wyścig pokrywa część braku, więc dostaje taką część wartości levelu
+                    x = x + ULT_RACE * env.ult["v"] * np.where(D_ > 0, np.minimum(1, fa_ / np.maximum(1, D_)), 0)
                 if env.plan and t <= env.plan[0]:
                     x = np.full(M, 1e8 if (t, r.pid) == env.plan else -1e9)
                 V.append(np.where(s["fans"] >= r.need, x, -1e9))
@@ -541,7 +688,7 @@ def choose(env, s, t):
 
 # ---------------------------------------------------------------- wykonanie tury
 def step(env, s, t, a, act, P, R, gsel=None, evcol=None):
-    """Wykonuje akcje a [M] z boginią act [M]. gsel = wymuszony wybór wyjścia (0-2 bogini, 3 finałowe), evcol = kolor z eventu."""
+    """Wykonuje akcje a [M] z boginią act [M]. gsel = wymuszony wybór wyjścia (0-2 bogini, 3 finałowe), evcol = kolor z eventu, który na pewno wypada."""
     d, o, M = env.d, env.o, len(s["E"])
     ix = np.arange(M)
     u = act >= 0
@@ -576,6 +723,8 @@ def step(env, s, t, a, act, P, R, gsel=None, evcol=None):
     ch = np.where(s["charm"], 2, 0)[:, None]
     nrm = np.array([k == 1 for k in d.kind])[None]
     s["bond"] = np.minimum(100, s["bond"] + on * (np.where(nrm, 7, 4) + ch))
+    if env.ult:
+        s["ak"] = np.minimum(100, s["ak"] + AKI_TRAIN * (good & (s["apos"] == fa)) + AKI_RACE * (t in env.mand and t < 78) + AKI_WBC * (t in YEAR_END))
     s["fc"] += on & P["fr"][ix, fa][:, None]
     # hinty: normalnie jedna karta, przy niebieskiej wszystkie
     h = P["h"] & on
@@ -687,12 +836,11 @@ def step(env, s, t, a, act, P, R, gsel=None, evcol=None):
             energy(s, fst * 8 * d.evrec[G])
             s["bond"][:, G] = np.minimum(100, s["bond"][:, G] + fst * 10)
         pe = event_p(env, s["glv"], act, s["pas"], env.gh(t)[2])
-        ev = gx & s["met"] & (R["gev"] < pe)
+        ev = gx & s["met"] & ((R["gev"] < pe) | (evcol is not None))      # evcol = porównanie kolorów, gdy event już wypadł
         s["met"] |= gx
         if ev.any():
             s["bond"][:, G] = np.minimum(100, s["bond"][:, G] + ev * (5 + ch[:, 0]))
             s["sp"] += ev * 2
-            add_random(env, s, R["any"][:, ::-1], ev * 3, np.ones(M))
             bc = P["vg"].argmax(1) if evcol is None else np.full(M, evcol)
             if evcol is None:                                   # slot 1/5: najlepsza bogini; dalej: kolor, który ma wygrać remis
                 mid = (s["n"] > 0) & (s["n"] != 4)
@@ -701,21 +849,29 @@ def step(env, s, t, a, act, P, R, gsel=None, evcol=None):
                 vv = P["vg"]
                 pick = np.where(vv[ix, np.maximum(0, k1)] >= vv[ix, np.maximum(0, k5)], k1, k5)
                 bc = np.where(mid, np.maximum(0, pick), bc)
+            x4 = np.zeros((M, 5))                               # czerwona: SP +4, niebieska: Speed +4, żółta: Stamina +4
+            x4[:, 0], x4[:, 1] = ev * (bc == 1) * 4, ev * (bc == 2) * 4
+            add_stats(env, s, x4)
+            s["sp"] += ev * (bc == 0) * 4
             add_token(env, s, ev, bc, (R["cr"][:, 2, 2] * 6).astype(int), R["cr"][:, 2], R["tie"])
             inp = s["pas"] > 0
             s["pas"] = np.where(ev & inp & (R["pext"] < o["passion_extend"]) & (s["pas"] < 6), s["pas"] + 1, s["pas"])
             if "pas" not in env.off:
                 start_passion(s, ev & ~inp & s["unl"], R["plen"], o)
     # koniec roku i finał
+    for last, need, name in env.fg:                         # cel kariery: sprawdzany przed Growth Race / WBC / SWBC
+        if last == t and name.startswith("cel"):
+            kill(env, s, s["fans"] < need)
     if t in YEAR_END:
         y = YEAR_END[t]
         base = {1: 10, 2: 15, 3: 20}[y]
-        sp0 = {1: 50, 2: 60, 3: 70}[y] + (s["glv"][:, 0] >= y) * {1: 20, 2: 30, 3: 45}[y]
+        cut = lambda q: np.floor(np.floor(q * env.rb) * red35)      # każda część nagrody jest zaokrąglana osobno
         add_all(env, s, np.floor(np.floor(base * env.rb) * red35))
-        s["sp"] += np.floor(np.floor(sp0 * env.rb) * red35)
+        s["sp"] += cut({1: 50, 2: 60, 3: 70}[y]) + (s["glv"][:, 0] >= y) * cut({1: 20, 2: 30, 3: 45}[y])
         add_random(env, s, R["any"], np.where(s["glv"][:, 2] >= y, np.floor(np.floor(10 * env.rb) * red35), 0), np.full(M, y))
-        s["hv"] += (s["glv"][:, 1] >= y) * y + (1 if y > 1 else 0)
+        s["hv"] += (s["glv"][:, 1] >= y) * y + (y == 3)
         s["pts"] += 20
+        s["fans"] = s["fans"] + env.wf.get(t, 0)
     if t == 77:
         top = s["glv"].max(1)
         add_all(env, s, 10, top >= 4)
@@ -725,13 +881,15 @@ def step(env, s, t, a, act, P, R, gsel=None, evcol=None):
         add_all(env, s, np.floor(np.floor(20 * env.rb) * red35))
         s["sp"] += np.floor(np.floor(80 * env.rb) * red35)
         add_all(env, s, 20)
-        s["sp"] += 60 + (SP_END if env.goal else 0)
+        s["sp"] += 60 + SP_END
         s["hv"] += (s["glv"] >= 3).all(1)
         if env.g is not None:
             done = s["fin"] >= 2
             add_all(env, s, np.where(done, 12, np.where(s["unl"], 8, 0)))
-    for last, need, _ in env.fg:
-        if last == t:
+    if t == 49:
+        raffle(env, s, R["ev"][:, 12])
+    for last, need, name in env.fg:
+        if last == t and not name.startswith("cel"):
             kill(env, s, s["fans"] < need)
     # sprzątanie
     clr = s["act"] >= 0
@@ -791,11 +949,13 @@ def draws(env, seed, t, K, idx):
     """Losy tury t dla K przyszłości; idx rozdaje te same losy wszystkim opcjom."""
     r = np.random.default_rng([seed, t])
     n = env.d.n
-    x = {"ev": r.random((K, 10)), "pos": r.random((K, n)), "hint": r.random((K, n)), "hint2": r.random((K, n)), "typ5": r.random((K, 5)),
+    x = {"ev": r.random((K, 13)), "pos": r.random((K, n)), "hint": r.random((K, n)), "hint2": r.random((K, n)), "typ5": r.random((K, 5)),
          "typ3": r.random((K, 3)), "dbl": r.random((K, 4)), "cr": r.random((K, 3, 3)), "tie": r.random(K), "fail": r.random(K),
          "rest": r.random(K), "gev": r.random(K), "plen": r.random(K), "pext": r.random(K), "any": r.random((K, 5)),
          "col5": np.take_along_axis(np.repeat(PERM5, K, 0), r.random((K, 6)).argsort(1), 1)[:, :5], "col3": r.random((K, 3)).argsort(1),
          "race": r.random((K, 1 + CLOCKS))}
+    if env.ult:
+        x["aki"] = np.random.default_rng([seed, t, 102]).random(K)      # osobne losy, żeby reszta przyszłości została taka sama
     return {k: v[idx] for k, v in x.items()}
 
 

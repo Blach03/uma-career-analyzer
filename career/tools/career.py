@@ -7,7 +7,7 @@
   python tools/career.py tura    [KARIERA] -t 41      ranking wszystkich opcji jednej tury (dokładniej)
   python tools/career.py doradz                       co zrobić TERAZ (ostatni zapis kariery w toku; albo --stan plik.json)
   python tools/career.py skan    [--co 2]             podgląd na żywo: po każdej nowej turze sam pokazuje ranking (R = skanuj ponownie, Ctrl+C kończy)
-  python tools/career.py skan --pvp 900               to samo pod PvP: cele na koniec: Stamina 900, Power 1000, Wit 1000, SP 3200 (też doradz, tura; zmiana: --power, --wit, --sp)
+  python tools/career.py skan --pvp 900               to samo pod PvP: cele na koniec: Stamina 900, Power 1000, Wit 1000, SP 3300 (też doradz, tura; zmiana: --power, --wit, --sp)
   python tools/career.py bogini  [KARIERA]            która bogini pierwsza, wartość pasywów, 3 różne czy 3 takie same
   python tools/career.py skille  --styl late --dystans mile     najlepszy zakup skilli pod ocenę (filtr opcjonalny)
   python tools/career.py talia   "Agnes Tachyon"     najlepsza talia z Twoich kart + 1 pożyczona MLB, pod ocenę
@@ -23,7 +23,7 @@ import argparse, collections, json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import load, rating as R, tokens as K, ev as EV, report_ev as V, raceodds as RO
+import load, rating as R, tokens as K, ev as EV, report_ev as V, raceodds as RO, events as EC
 from load import STATS, PL, ROOT, db, frag
 
 for _s in (sys.stdout, sys.stderr):
@@ -617,10 +617,11 @@ def main():
     ap.add_argument("--pogoda", type=int, choices=[1, 2, 3, 4], help="stan toru: 1 firm, 2 good, 3 soft, 4 heavy")
     ap.add_argument("--proby", type=int, help="liczba losowych przyszłości na opcję (więcej = dokładniej i wolniej)")
     ap.add_argument("--wyscigi", action="store_true", help="tura/doradz: dodatkowo szanse we wszystkich wyścigach i porównanie, kiedy biec")
+    ap.add_argument("--event", action="store_true", help="skan/doradz: najlepszy wybór w evencie, na który czeka gra; tura -t N: eventy z wyborem z tej tury")
     ap.add_argument("--pvp", type=int, nargs="?", const=0, metavar="STAMINA", help="skan/doradz/tura: tryb PvP z celem Staminy na koniec kariery, np. --pvp 900 (bez tego: sama ocena)")
     ap.add_argument("--power", type=int, default=1000, help="tryb PvP: cel Power (domyślnie 1000)")
     ap.add_argument("--wit", type=int, default=1000, help="tryb PvP: cel Wit (domyślnie 1000; 0 = bez celu)")
-    ap.add_argument("--sp", type=int, default=3200, help="tryb PvP: cel SP zdobytych w całej karierze, razem z już wydanymi (domyślnie 3200; 0 = bez celu)")
+    ap.add_argument("--sp", type=int, default=3300, help="tryb PvP: cel SP zdobytych w całej karierze, razem z już wydanymi (domyślnie 3300; 0 = bez celu)")
     ap.add_argument("--waga-sp", type=float, default=2.0, help="tryb PvP: ile razy ważniejsze jest każde SP niż w samej ocenie (domyślnie 2)")
     ap.add_argument("--sr", action="store_true", help="talia --pvp: bierz pod uwagę też karty SR (domyślnie tylko SSR; bez --pvp zawsze obie)")
     ap.add_argument("--co", type=float, default=2, help="skan: co ile sekund sprawdzać, czy jest nowa tura")
@@ -630,7 +631,7 @@ def main():
     if a.pvp is not None and (a.cmd not in ("skan", "doradz", "tura", "talia") or not 100 <= a.pvp <= 2000 or a.waga_sp <= 0):
         ap.error("--pvp STAMINA (100-2000) działa z komendami skan, doradz, tura i talia, np. skan --pvp 900; --waga-sp musi być większe od 0")
     if a.pvp is not None and (0 < a.sp < 500 or a.sp < 0 or a.wit < 0):
-        ap.error("--sp to teraz cel SP na całą karierę (np. --sp 3200); ważność SP ustawia --waga-sp")
+        ap.error("--sp to teraz cel SP na całą karierę (np. --sp 3300); ważność SP ustawia --waga-sp")
     if a.cmd == "lista":
         for p in load.list_careers():
             c = load.Career(p)
@@ -649,6 +650,7 @@ def main():
         ap.error("podaj -t NUMER")
     car = load.Career(load.find_career(a.kariera))
     RO.update([car])                                        # rywale z nowych wyścigów
+    EC.update([car])                                        # nagrody z nowych eventów
     globals()["cmd_" + a.cmd](car, a)
 
 

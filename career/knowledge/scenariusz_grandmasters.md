@@ -17,7 +17,7 @@
 | 🟡 Byerley | każda karta na treningu działa jak friendship | % treningu, lepsze eventy kart |
 
 - % treningu za poziom 1–5: 5 / 8 / 11 / 13 / 15, boginie się sumują. Pierwszy poziom każdej jest wart najwięcej.
-- Koniec roku (T24 / T48 / T72): dodatek, jeśli poziom bogini ≥ 1 / 2 / 3. Czerwona użyta w T24/T48/T72 daje +35% do tych nagród.
+- Koniec roku (T24 / T48 / T72): dodatek, jeśli poziom bogini ≥ 1 / 2 / 3, **osobno za każdą boginię** (sprawdzone na 37 końcach roku; za komplet nie ma nic ponad sumę): 🔴 SP 20 / 30 / 45, 🔵 1 / 2 / 3 losowe hinty, 🟡 +10 do 1 / 2 / 3 losowych statystyk (SP i statystyki × race bonus). Po finale wszystkie trzy na co najmniej 3 dają 1 hint (Firm Course Menace). Czerwona użyta w T24/T48/T72 daje +35% do tych nagród.
 - Finał (T77): poziom 4 daje rzadki hint, staty i SP; poziom 5 dodatkowo zwykły hint.
 
 ## Jak liczona jest wartość tokenu w komendzie `tokeny`

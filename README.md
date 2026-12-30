@@ -51,6 +51,11 @@ Podgląd na żywo pod PvP (900 = cel Staminy):
 ```
 python tools/career.py skan --pvp 900
 ```
+To samo z podpowiedziami przy eventach z wyborem:
+```
+python tools/career.py skan --event
+python tools/career.py skan --pvp 900 --event
+```
 Jakie skille kupić na koniec (najwyższa ocena), z opcjami `--styl front` i `--dystans sprint`:
 ```
 python tools/career.py skille
@@ -67,6 +72,8 @@ python tools/career.py talia "Agnes Tachyon" --pvp 900 --styl pace --dystans med
 | `python tools/career.py skan` | po każdej nowej turze sam pokazuje ranking opcji; R, spacja albo Enter = przeskanuj ponownie, Ctrl+C = koniec |
 | `python tools/career.py doradz` | to samo, ale jednorazowo dla obecnej tury |
 | `python tools/career.py doradz --wyscigi` | dodatkowo szanse we wszystkich wyścigach i kiedy najlepiej biec |
+| `python tools/career.py skan --event` (albo `doradz --event`) | gdy gra czeka na wybór w evencie: ranking wyborów i co daje każdy z nich; działa też z `--pvp 900` |
+| `python tools/career.py tura -t 25 --event` | eventy z zapisanej tury: co było najlepsze i co zostało wybrane |
 
 ## 2. Skille
 ```
@@ -109,10 +116,10 @@ Działają z `skan`, `doradz`, `tura`, `talia`, zawsze razem z `--pvp`.
 | `--pvp 900` | cel Staminy (trzeba podać) |
 | `--power 1000` | cel Power (domyślnie 1000) |
 | `--wit 1000` | cel Wit (domyślnie 1000, 0 = bez celu) |
-| `--sp 3200` | cel SP z całej kariery, razem z wydanymi (domyślnie 3200, 0 = bez celu) |
+| `--sp 3300` | cel SP z całej kariery, razem z wydanymi (domyślnie 3300, 0 = bez celu) |
 | `--waga-sp 2` | ile razy ważniejsze jest każde SP niż w ocenie (domyślnie 2) |
 
-Przykład: `python tools/career.py skan --pvp 900 --power 1100 --wit 1000 --sp 3300`
+Przykład: `python tools/career.py skan --pvp 900 --power 1100 --wit 1000 --sp 3400`
 
 ## 7. Pozostałe opcje
 | Opcja | Znaczenie |
@@ -145,7 +152,7 @@ Po zmianie talii warto uruchomić `python tools/tune.py` (ok. 5 minut).
 - Raporty zapisują się w `career/reports/` (nie są w repo). Wartości szacunkowe zmienisz w `career/data/config.json`.
 
 ## W Claude Code (uruchomionym w folderze `career/`)
-Skróty: `/doradz` `/kariera` `/tokeny` `/talia` `/pvp`. Możesz też po prostu zapytać własnymi słowami.
+Skróty: `/doradz` `/kariera` `/tokeny` `/talia` `/pvp` `/umamoe` (skille na kilka map naraz przez uma.moe). Możesz też po prostu zapytać własnymi słowami.
 
 ---
 

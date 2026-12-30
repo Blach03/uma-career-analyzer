@@ -1,7 +1,7 @@
 """Podgląd na żywo: co kilka sekund sprawdza zapis kariery i po każdej nowej turze pokazuje aktualny ranking opcji."""
 import contextlib, ctypes, hashlib, io, json, os, pickle, signal, sys, time
 from multiprocessing import Pool
-import ev, load, report_ev as V, raceodds as RO
+import ev, load, report_ev as V, raceodds as RO, events as EV
 
 
 class Stale(Exception):
@@ -58,7 +58,7 @@ def check(car):
     bad = []
     with Pool(3, _init) as p:
         for n in N:                                         # co druga tura w trybie PvP
-            env = ev.make_env(car, car.turns[n].dec, goal={"sta": 900, "pow": 1000, "wit": 1000, "sp": 3200, "k": 2.0} if n % 4 < 2 else None)
+            env = ev.make_env(car, car.turns[n].dec, goal={"sta": 900, "pow": 1000, "wit": 1000, "sp": 3300, "k": 2.0} if n % 4 < 2 else None)
             s, av = ev.state_of(car, car.turns[n], env, pre=False)
             if env.goal:
                 ev.set_weights(env, s, n)
@@ -92,10 +92,10 @@ def phase(d):
 
 def signature(car, d, n):
     """Wszystko, od czego zależy ranking (też z listy eventów); zakup skilla go nie zmienia, bo liczy się suma SP: posiadane + wydane."""
-    pts, start, sup, races, hv, spent = ev.history(car, n, d)
+    pts, start, races, hv, spent = ev.history(car, n, d)
     ci, c = load._ci(d), d["single_mode_load_common"]
     keys = ("turn", "speed", "stamina", "power", "guts", "wiz", "vital", "max_vital", "motivation", "fans", "chara_effect_id_array", "evaluation_info_array")
-    return json.dumps([car.path.name, [float(x) for x in pts], start, sup, races, hv, ci["skill_point"] + spent, [ci.get(k) for k in keys], c["home_info"]["command_info_array"], d.get("venus_data_set")], sort_keys=True)
+    return json.dumps([car.path.name, [float(x) for x in pts], start, sum(EV.in_deck(car, e) for e in car.events), races, hv, ci["skill_point"] + spent, [ci.get(k) for k in keys], c["home_info"]["command_info_array"], d.get("venus_data_set")], sort_keys=True)
 
 
 # ---------------------------------------------------------------- ekran
@@ -180,6 +180,40 @@ def scan(a):
         pool.join()
 
 
+def event(a, now, pool, V_, car, d, u, force):
+    """Gra czeka na wybór w evencie (`--event`): ranking wyborów."""
+    n = load._ci(d)["turn"]
+    e, opts = EV.rewards(car, u["story_id"], n)
+    if not opts:
+        return status(f"T{n}: event z wyborem, czekam, aż gra zapisze nagrody… {END}")
+    sig = ("event", car.path.name, n, u["story_id"], json.dumps(load._ci(d), sort_keys=True), e is None)
+    ok = lambda: f"T{n}: gra czeka na wybór w evencie, ranking aktualny. {END}"
+    if sig == V_["done"] and not force:
+        V_["ok"] = ok
+        return
+    status("Liczę wybory w evencie…")
+    t0 = time.time()
+
+    def pmap(f, jobs):
+        J = pool.map_async(f, jobs, chunksize=1)
+        while not J.ready():
+            J.wait(.25)
+            if pressed() or newest(a.kariera)[:3] != now[:3]:   # sam dopisek w dzienniku (tekst eventu) nie przerywa liczenia
+                raise Stale
+        return J.get()
+
+    ev.odds.cache_clear()
+    x = ev.event_ev(car, d, u, ev.goal_of(a), a.proby or 2000, pmap=pmap)
+    if x is None:
+        return status(f"T{n}: tego eventu nie da się policzyć. {END}")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        V.print_event(x)
+    show(f"{car.name}   {ev.goal_text(ev.goal_of(a))}   policzone o {time.strftime('%H:%M:%S')} ({time.time() - t0:.0f} s)\n\n" + buf.getvalue())
+    V_["done"], V_["shown"], V_["ok"] = sig, None, ok
+    status(ok())
+
+
 def step(a, now, pool, w, V_, force=False):
     """Obsługuje jedną zmianę na dysku. V_: done = podpis policzonego stanu, shown = tura na ekranie, ok = tekst stanu po policzeniu."""
     path, last = now[:2]
@@ -188,6 +222,15 @@ def step(a, now, pool, w, V_, force=False):
     car = load.Career(path)
     n, r, d = car.snaps[-1]
     ph, note = phase(d), ""
+    u = EV.waiting(car) if a.event else None
+    if u and not EV.pending(d):                             # wybór znany tylko z dziennika: nowy zapis tury = już kliknięty (event bez efektu)
+        k = path.name, u["story_id"], n
+        if V_.get("wait", (k,))[0] != k:
+            V_["wait"] = k, last
+        elif V_.setdefault("wait", (k, last))[1] != last:
+            u = None
+    if u:
+        return event(a, now, pool, V_, car, d, u, force)
     if ph != "wybór":
         T = [t for t in car.turns.values() if t.dec is not None]
         if ph == "koniec":
@@ -206,6 +249,7 @@ def step(a, now, pool, w, V_, force=False):
         return
     if RO.update([car]):
         RO.fields.cache_clear()
+    EV.update([car])
     ev.odds.cache_clear()
     mode = "   " + ev.goal_text(ev.goal_of(a))
     show(f"{car.name}   T{n}{mode}")

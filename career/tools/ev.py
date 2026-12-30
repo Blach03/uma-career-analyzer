@@ -6,10 +6,11 @@ Wynik = średnia ocena końcowa. Wszystkie opcje dostają te same losy, więc r�
 import collections, functools, hashlib, json, os, re
 import numpy as np
 import load, sim
+import events as EV
 import raceodds as RO
 from load import ROOT, STATS, db, frag, _ci
 from cards import deck_of, FAC
-from rating import score_weights
+from rating import score_weights, unique_level
 
 COL = {"R": 0, "B": 1, "Y": 2}
 TI = {k: i for i, k in enumerate(STATS + ("sp",))}
@@ -128,13 +129,36 @@ def goal_text(g):
     return f"[PVP: Stamina {g['sta']}, Power {g['pow']}, Wit {g['wit']}, SP {g['sp']}]" if g else "[tryb: ocena]"
 
 
+AKI = 102                                                    # Director Akikawa jako „partner” treningu
+
+
+def set_ult(env, ci):
+    """Ile punktów daje level ulta i jakie są progi fanów. W trybie PvP level jest wart 0, ale Fan Fest i tak daje mood."""
+    lv, v = unique_level(ci)
+    env.wf = {t: int(f * (1 + env.d.fan_bonus / 100)) for t, f in RO.WBC_FANS.items()}
+    dirt = ci["proper_ground_dirt"] > ci["proper_ground_turf"]
+    env.ult = {"v": 0 if env.goal else v, "base": 0 if env.goal else lv * v, "fans": sim.ULT_FANS_DIRT if dirt else sim.ULT_FANS} if lv else None
+
+
+def set_events(env, car):
+    """Sparki rodziców tej kariery i wybory noworoczne tego konia (jeśli są w katalogu)."""
+    env.insp = EV.inspiration(EV.sparks(car))
+    env.ny = dict(sim.NY)
+    for t, k in ((25, 101), (40, 104), (49, 102)):
+        x = EV.catalog()["kon"].get(f"50{car.card // 100}{k}")
+        if x and all(len(os) == 1 for os in x["opcje"]):
+            env.ny[t] = np.array([EV._mean(os, [1.0]) * (np.arange(12) != 10) for os in x["opcje"]])
+
+
 def make_env(car, d=None, policy=None, off=(), goal=None):
     ci = _ci(d or car.snaps[-1][2])
     cfg = json.loads((ROOT / "data" / "config.json").read_text(encoding="utf-8"))
     sp = cfg.get("sp_rate", 1.72) * (goal["k"] if goal else 1)
     caps = [ci["max_" + k] for k in ("speed", "stamina", "power", "guts", "wiz")]
-    e = sim.Env(deck_of(car, d), calendar(ci), caps, odds(), sp, cfg["hint_level_sp"] * sp, policy, off)
+    e = sim.Env(deck_of(car, d), calendar(ci), caps, odds(), sp, cfg["hint_level_sp"] * sp, policy, off, known=True)
     e.goal = goal
+    set_ult(e, ci)
+    set_events(e, car)
     d = d or car.snaps[-1][2]
     st = load._stats(ci)
     av = {x["program_id"] for x in d["single_mode_load_common"].get("race_condition_array") or []}
@@ -144,8 +168,8 @@ def make_env(car, d=None, policy=None, off=(), goal=None):
 
 
 def history(car, t, now=None):
-    """To, czego nie ma w pojedynczym zapisie: punkty placówek, wiek Pure Passion, liczba eventów kart, wyścigi pod rząd."""
-    pts, start, sup, races, hv, spent = np.zeros(5), None, 0, 0, 0, 0
+    """To, czego nie ma w pojedynczym zapisie: punkty placówek, wiek Pure Passion, wyścigi pod rząd."""
+    pts, start, races, hv, spent = np.zeros(5), None, 0, 0, 0
     for n, T in sorted(car.turns.items()):
         if n >= t:
             break
@@ -170,8 +194,6 @@ def history(car, t, now=None):
             start = n
         elif "Pure Passion" in tx and "lost" in tx:
             start = None
-        if e["kind"] == "SupportCharaEvent" and "Goddess" not in e["title"] and "Hint for Growth" not in e["title"]:
-            sup += 1
     prev = None
     for n, _, d in car.snaps:                               # SP wydane na skille w trakcie kariery
         if n > t:
@@ -182,7 +204,7 @@ def history(car, t, now=None):
         prev = ci["skill_point"]
         if d is now:                                        # późniejsze zakupy z tej samej tury (np. po karierze) są jeszcze w SP
             break
-    return pts, start, sup, races, hv, spent
+    return pts, start, races, hv, spent
 
 
 def state_of(car, T, env, pre=True):
@@ -196,7 +218,8 @@ def state_of(car, T, env, pre=True):
     s["E"][0], s["mE"][0], s["mood"][0] = ci["vital"], ci["max_vital"], ci["motivation"]
     bd = {e["training_partner_id"]: e["evaluation"] for e in ci["evaluation_info_array"]}
     s["bond"][0] = [bd.get(i + 1, 0) for i in range(dk.n)]
-    pts, start, sup, races, s["hv"][0], spent = history(car, T.n, d)
+    s["ak"][0] = bd.get(AKI, 0)
+    pts, start, races, s["hv"][0], spent = history(car, T.n, d)
     s["sp"][0] += spent
     opts = T.pre_options if d is T.pre else T.options
     if T.n not in sim.SUMMER:
@@ -207,7 +230,7 @@ def state_of(car, T, env, pre=True):
                 pts[f] = np.clip(pts[f], lo, lo + 29 if o.level < 5 else 1e9)
     s["pts"][0] = pts
     s["races"][0] = races
-    s["chain"][0] = max(0, env.nchain - sup)
+    s["ceu"][0] = env.ce.used(car, env.d, T.n)
     s["fans"][0] = ci["fans"]
     s["charm"][0] = 8 in ci["chara_effect_id_array"]
     s["pp"][0] = next((v for i, v in ((6, -1), (11, 2), (10, 1)) if i in ci["chara_effect_id_array"]), 0)
@@ -239,6 +262,8 @@ def state_of(car, T, env, pre=True):
         if o.enabled:
             avail[i] = o
         if o.kind == "train":
+            if AKI in o.partners:
+                s["apos"][0] = i
             for p in o.partners:
                 if p <= dk.n:
                     s["pos"][0, p - 1] = i
@@ -394,6 +419,107 @@ def set_weights(env, s1, t, K=120, seed=7, rounds=None):
     return f
 
 
+def event_colors(env, s, av, n, K=1200, par=None):
+    """Który kolor wziąć, jeśli po treningu z kartą bogini wypadnie jej event: (placówka, [średnia dla koloru], ± względem najlepszego) albo None."""
+    f = int(s["pos"][0, env.g]) if env.g is not None else 5
+    if f > 4 or f not in av or s["wis"][0] >= 0 or not s["met"][0] or s["n"][0] + s["ok"][0, f] > 7:
+        return None
+    V = [run(env, s, av, n, K, 1, [(f, False, None)], evcol=c, par=par)[0]["v"] for c in range(3)]
+    b = max(range(3), key=lambda c: V[c].mean())
+    return f, [float(v.mean()) for v in V], [float((V[b] - v).std() / len(v) ** .5) for v in V]
+
+
+# ---------------------------------------------------------------- wybory w eventach
+def event_state(car, d, env):
+    """(tura, od której gra się dalej; stan) z zapisu, w którym gra czeka na wybór w evencie. Event na końcu tury: dalej jest już następna tura."""
+    ci = _ci(d)
+    end = ci["playing_state"] != 1
+    T = load.Turn()
+    T.n, T.pre, T.dec = ci["turn"] + end, d, d
+    T.options = T.pre_options = car._options(d)
+    s, _ = state_of(car, T, env)
+    if end:
+        s["known"] = False
+        if car._active(d):                                  # bogini użyta w tej turze: plansza znika
+            s["n"][:], s["F"][:], s["col"][:] = 0, 0, -1
+    return T.n, s, end
+
+
+def event_block(x):
+    """Jedna paczka losów: wynik końcowy dla każdego możliwego wyniku eventu, [wyniki, K]."""
+    env, s1, t, seed, K, outs, card, end, raf = x
+    O, idx = len(outs), np.arange(K)
+    m = sim.take({k: v for k, v in s1.items() if k != "_age"}, np.zeros(O * K, int))
+    ix = np.tile(idx, O)
+    passion_left(env, m, s1.get("_age", 0), seed, ix, K)
+    R = sim.draws(env, seed, 900 + t, K, idx)
+    parts = [sim.take(m, np.arange(i * K, (i + 1) * K)) for i in range(O)]
+    for s, o in zip(parts, outs):
+        p0 = s["pas"] > 0
+        sim.outcome(env, s, t, o, R, card)
+        if raf:
+            sim.raffle(env, s, R["ev"][:, 12])
+        if end:
+            s["pas"] = np.where(p0, s["pas"], np.maximum(0, s["pas"] - 1))      # nowa Pure Passion liczy też turę, która się właśnie kończy
+    m = {k: v if k == "known" else np.concatenate([s[k] for s in parts]) for k, v in m.items()}
+    return sim.rollout(env, m, t, seed, K, ix).reshape(O, K)
+
+
+def event_ev(car, d, u, goal=None, K=2000, seed=5, pmap=map):
+    """Ranking wyborów w evencie u (z `unchecked_event_array` zapisu d). Zwraca None, gdy nagród jeszcze nie znamy."""
+    t0 = _ci(d)["turn"]
+    e, opts = EV.rewards(car, u["story_id"], t0)
+    if not opts:
+        return None
+    env = make_env(car, d, goal=goal)
+    t, s, end = event_state(car, d, env)
+    if t > 78:
+        return None
+    set_weights(env, s, t)
+    ps = EV.probs(opts)
+    if end and car._active(d):                              # bogini użyta w tej turze: plansza znika razem z tokenem z eventu
+        opts = [[dict(o, tok=0) for o in os] for os in opts]
+    outs = [o for os in opts for o in os]
+    raf = end and t0 == 49 and not any(x["title"].startswith("Raffle Time") for x in car.events)
+    card = u["event_contents_info"]["support_card_id"]
+    V = np.concatenate(list(pmap(event_block, [(env, s, t, seed * 1000 + r, 200, outs, card, end, raf) for r in range(max(1, K // 200))])), 1)
+    W, i = [], 0
+    for p in ps:
+        W.append(np.tensordot(p, V[i:i + len(p)], 1))
+        i += len(p)
+    b = max(range(len(W)), key=lambda k: W[k].mean())
+    n, res, i = V.shape[1], [], 0
+    for k, (os, p) in enumerate(zip(opts, ps)):
+        dv, m = W[b] - W[k], V[i:i + len(p)].mean(1)
+        i += len(p)
+        need = None
+        if len(p) == 2:                                     # od jakiej szansy lepszego wyniku ten wybór wygrywa z najlepszym innym
+            x, (lo, hi) = max(W[q].mean() for q in range(len(W)) if q != k), sorted(m)
+            need = (x - lo) / (hi - lo) if hi - lo > 1 else None
+        res.append({"nr": k + 1, "loss": float(dv.mean()), "se": float(dv.std() / n ** .5), "out": [{"p": float(q), "v": float(v - W[b].mean()), "text": EV.text(o)} for q, v, o in zip(p, m, os)], "need": need})
+    pk = EV.picked(opts, e) if e else None
+    return {"n": t0, "sid": u["story_id"], "title": EV._key(e["title"]) if e else EV.catalog()["kon"].get(str(u["story_id"]), {}).get("tytul", "event"),
+            "res": res, "picked": pk[0] + 1 if pk else None, "en": float(s["E"][0]), "mood": int(s["mood"][0])}
+
+
+def event_snaps(car, n):
+    """Zapisy tury n, w których gra czekała na wybór: [(zapis, event)] po jednym na event."""
+    out, seen = [], set()
+    for t, _, d in car.snaps:
+        u = EV.pending(d) if t == n else None
+        if u and (u["story_id"], _ci(d)["playing_state"]) not in seen:
+            seen.add((u["story_id"], _ci(d)["playing_state"]))
+            out.append((d, u))
+    sids = {u["story_id"] for _, u in out}
+    for e in car.events:                                    # wybory, których gra nie oznaczyła w zapisie tury
+        for o in e.get("choice_observations") or []:
+            if EV.many(o) and e.get("effects") and o["event"]["story_id"] not in sids:
+                d, _ = EV.snap_before(car, e, o)
+                if d and _ci(d)["turn"] == n:
+                    out.append((d, o["event"]))
+    return out
+
+
 # ---------------------------------------------------------------- ocena tur kariery (równolegle)
 _W = {}
 
@@ -422,11 +548,11 @@ def turn_ev(car, n, K=600, seed=1, off=(), policy=None, evc=True, goal=None):
         if k is not None:
             out.update(chosen=k, loss=res[k]["loss"], loss_se=res[k]["se"])
     # kolor z eventu bogini: tylko gdy karta stoi na najlepszej / wybranej opcji i jest miejsce na planszy
-    if evc and env.g is not None and s["wis"][0] < 0 and s["met"][0] and s["n"][0] < 7:
+    if evc and env.g is not None and s["wis"][0] < 0 and s["met"][0]:
         f = int(s["pos"][0, env.g])
         top = max(res, key=lambda r: r["ev"])["opt"][0]
-        if f < 5 and f in av and f in (top, ch and ch[0]):
-            out["col"] = (f, [run(env, s, av, n, CHUNK * 2, seed, [(f, False, None)], evcol=c)[0]["v"].mean() for c in range(3)])
+        if f in (top, ch and ch[0]):
+            out["col"] = event_colors(env, s, av, n)
     # czy inna bogini byłaby tu lepsza: ta sama tura, podstawiony inny kolor mądrości
     if s["wis"][0] >= 0 and n not in env.mand:
         x = []
@@ -487,7 +613,7 @@ def _plain(x):
 def cached(path, K=600, seed=1):
     """career_ev z pamięcią na dysku: liczy od nowa tylko po zmianie kariery, kodu, szans albo strategii."""
     h = hashlib.sha1(f"{K}:{seed}:{path}".encode())
-    for f in ("tools/ev.py", "tools/sim.py", "tools/cards.py", "tools/load.py", "tools/raceodds.py", "data/race_model.json", "data/rivals.json", "data/policy.json", "data/odds.json", "data/config.json", "data/secret_events.json"):
+    for f in ("tools/ev.py", "tools/sim.py", "tools/cards.py", "tools/load.py", "tools/raceodds.py", "tools/events.py", "data/event_catalog.json", "data/race_model.json", "data/rivals.json", "data/policy.json", "data/odds.json", "data/config.json", "data/secret_events.json"):
         q = ROOT / f
         h.update(q.read_bytes() if q.exists() else b"")
     for p in load.list_careers():                           # szanse są dokładane ze wszystkich karier
@@ -634,11 +760,12 @@ def check(car):
         last = max(t for t, T in car.turns.items() if T.dec is not None and T.kind)
         a = float(state_of(car, car.turns[last], env)[0]["sp"][0])
         b = _ci(car.turns[last].pre or car.turns[last].dec)["skill_point"]
-        w = history(car, last, car.turns[last].pre or car.turns[last].dec)[5]
+        w = history(car, last, car.turns[last].pre or car.turns[last].dec)[4]
         tot = max(_ci(d)["skill_point"] for n, _, d in car.snaps if n >= last) + w
         out.append(("SP liczone raz (z zakupami w trakcie)", a == b + w and a <= tot, f"{a:.0f} = {b} + {w}, na koniec {tot}"))
     # symulacja całej kariery od pierwszej tury obejmuje prawdziwy wynik?
     t0 = min(t for t, T in car.turns.items() if T.dec is not None)
+    env = make_env(car, car.turns[t0].pre)
     s, _ = state_of(car, car.turns[t0], env)
     set_weights(env, s, t0)
     v = []

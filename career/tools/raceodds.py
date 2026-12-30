@@ -189,6 +189,9 @@ class Race:
 
 
 # ---------------------------------------------------------------- plan kariery
+GN = {100: "G1", 200: "G2", 300: "G3", 400: "OP", 700: "Pre-OP"}
+
+
 def goals(ci):
     """Cele fanowe: [(ostatnia tura, w której wyścig jeszcze się liczy, potrzebni fani, opis)] i dopuszczalne miejsca {tura: miejsce}."""
     fg, top, prog = [], {}, {}
@@ -233,12 +236,16 @@ def race_of(pid, t, apt, style, fbonus):
     return r
 
 
+WBC_FANS = {24: 700, 48: 10400, 72: 20800}                # fani za wygraną Growth Race, WBC i SWBC (przed bonusem; z 8 zapisanych karier)
+
+
 def attach(env, ci, t0, S0, available=None, must=None):
     """Dokłada do środowiska wyścigi: cele, fanów i po najlepszych wyścigach opcjonalnych na turę."""
     fb = 1 + env.d.fan_bonus / 100
     style = ci.get("race_running_style") or max((1, 2, 3, 4), key=lambda k: ci["proper_" + STN[k]])
     sex = db()["cards"][ci["card_id"]].get("sex")
     env.fg, env.gmax, prog = goals(ci)
+    env.other = [(t, v, GN.get(c, "?")) for t, kind, c, _, ct, v in (db()["routes"].get(str(i)) or [0] * 6 for i in ci["route_race_id_array"]) if t and not kind and ct == 2]
     env.mr = {t: race_of(p, t, ci, style, fb) for t, p in prog.items() if t >= t0 and str(db()["programs"][p]["course"]) in model()}
     env.sec = None
     x = secrets().get(str(ci["card_id"] // 100))
@@ -260,7 +267,7 @@ def attach(env, ci, t0, S0, available=None, must=None):
             t = y * 24 + (p["m"] - 1) * 2 + p["h"]
             if max(12, t0 - 1) < t < 73 and t not in env.mand and not (t == t0 and available and pid not in available):
                 C.setdefault(t, []).append((p["grade"], -(p["gain"] or [0])[0], pid))
-    env.races, env.proj = {}, {}
+    env.races, env.proj, env.risk = {}, {}, {}
     must = must or {}
     for t, L in C.items():
         low = any(f[0] >= t for f in env.fg) and t < 34                   # OP i Pre-OP mają sens tylko dla fanów na początku
@@ -284,34 +291,71 @@ def attach(env, ci, t0, S0, available=None, must=None):
         env.proj[t] = [r.at(path(t), 4) for r in R]
 
 
+def wbc_way(env, t, last, name):
+    """Fani z Growth Race / WBC / SWBC, które zdążą przed progiem. Cel kariery gra sprawdza PRZED takim wyścigiem z tej samej tury
+    (Copano Rickey, T24: 2884 z 3000 fanów = koniec kariery), a wejście do wyścigu z następnej tury już po nim."""
+    return sum(f for q, f in env.wf.items() if t <= q < last + (not name.startswith("cel")))
+
+
 def deficit(env, fans, t):
     """Pierwszy niespełniony próg [M]: (brakujący fani, ostatnia tura). Fani z obowiązkowych wyścigów po drodze liczeni ostrożnie jak za 3. miejsce."""
     M = len(fans)
     D, L = np.zeros(M), np.full(M, 99)
-    for last, need, _ in env.fg:
+    for last, need, name in env.fg:
         if last < t:
             continue
-        x = need - fans - sum(r.fan[2] for q, r in env.mr.items() if t <= q <= last)
+        x = need - fans - sum(r.fan[2] for q, r in env.mr.items() if t <= q <= last) - wbc_way(env, t, last, name)
         f = (x > 0) & (L == 99)
         D[f], L[f] = x[f], last
     return D, L
 
 
-def later(env, fans, D, L, t):
-    """Szansa [M], że w późniejszych turach już NIE uda się zdobyć D fanów, i liczba takich tur."""
-    q, n = np.ones(len(D)), np.zeros(len(D))
-    i = np.nonzero((D > 0) & (L < 99))[0]                    # tylko przyszłości, którym brakuje fanów
-    if not len(i):
-        return q, n
-    d, f, l, qi, ni = D[i], fans[i], L[i], q[i], n[i]
-    for u in range(t + 1, int(l.max()) + 1):
-        if env.races.get(u):                                 # liczy się najlepszy wyścig tury
-            r, c = env.races[u][0], env.proj[u][0][0]
-            k = (r.fan[None] >= d[:, None]).sum(1)
-            p = np.where(k > 0, c[np.maximum(0, k - 1)], 0.0) * ((f >= r.need) & (u <= l))
-            qi, ni = qi * (1 - .9 * p), ni + (p > .5)
-    q[i], n[i] = qi, ni
-    return q, n
+RISK_N, SLACK = 301, .25                                  # SLACK: jaka część tur z wyścigiem wypadnie na coś ważniejszego (sprawdzone .1 / .25 / .4)
+
+
+def risk(env, last):
+    """Szansa, że próg z tury `last` przepadnie, choćby od danej chwili biec w każdej możliwej turze; siatka po liczbie fanów, liczona od końca.
+    Zwraca (próg, {tura: szansa PO tej turze}, {tura: ile późniejszych tur ma wyścig}). Dzięki temu widać, że potrzebne są np. dwa wyścigi."""
+    if last not in env.risk:
+        need, name = max((n, m) for q, n, m in env.fg if q == last)
+        X = np.linspace(0, need, RISK_N)
+        at = lambda F, x: F[np.minimum(RISK_N - 1, (np.maximum(0, x) * (RISK_N - 1) / need + 1e-9).astype(int))]     # w dół siatki, czyli ostrożnie
+        F, cnt, after, left = (X < need) * 1.0, 0, {}, {}
+        for u in range(last, min([last, *env.races, *env.mr]) - 1, -1):
+            w = env.wf.get(u, 0) if u < last or not name.startswith("cel") else 0
+            A = at(F, X + w)
+            after[u], left[u] = A, cnt
+            if u in env.mr:
+                F = at(A, X + env.mr[u].fan[2])
+            elif env.races.get(u):
+                best = A
+                for r, c in zip(env.races[u], env.proj[u]):
+                    p = np.diff(c[0], prepend=0)
+                    E = sum(q * at(A, X + f) for q, f in zip(p, r.fan)) + max(0, 1 - p.sum()) * A
+                    best = np.where(X >= r.need, np.minimum(best, E), best)
+                F, cnt = SLACK * A + (1 - SLACK) * best, cnt + 1
+            else:
+                F = A
+        env.risk[last] = need, after, left
+    return env.risk[last]
+
+
+def fan_gain(env, fans, D, L, t, r, cdf):
+    """Dla przyszłości z brakiem fanów: (o ile wyścig r w turze t zmniejsza ryzyko utraty progu, jaką część braku średnio pokrywa, ile zostało późniejszych tur z wyścigiem)."""
+    dq, part, n = np.zeros(len(fans)), np.zeros(len(fans)), np.ones(len(fans))
+    P = np.diff(cdf, axis=1, prepend=0)
+    for last in np.unique(L[D > 0]):
+        i = np.nonzero((D > 0) & (L == last))[0]
+        need, after, left = risk(env, int(last))
+        A = after.get(t)
+        if A is None:
+            continue
+        at = lambda x: A[np.minimum(RISK_N - 1, (np.maximum(0, x) * (RISK_N - 1) / need + 1e-9).astype(int))]
+        x = fans[i][:, None] + r.fan[None]
+        dq[i] = at(fans[i]) - (P[i] * at(x)).sum(1) - (1 - P[i].sum(1)) * at(fans[i])
+        part[i] = (P[i] * np.minimum(1, r.fan[None] / D[i][:, None])).sum(1)
+        n[i] = max(1, left[t])
+    return dq, part, n
 
 
 def build_model():

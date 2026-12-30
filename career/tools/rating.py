@@ -54,10 +54,16 @@ def skill_value(i, apt):
     return int(v + .5)
 
 
-def unique_bonus(ci):
+def unique_level(ci):
+    """(level ulta, punkty oceny za jeden level)."""
     lv = next((s["level"] for s in ci["skill_array"] if db()["skills"].get(s["skill_id"], {}).get("rarity", 0) in (3, 4, 5)
                and str(s["skill_id"]).startswith("1")), 0)
-    return lv * (170 if ci["rarity"] >= 3 else 120)
+    return lv, 170 if ci["rarity"] >= 3 else 120
+
+
+def unique_bonus(ci):
+    lv, v = unique_level(ci)
+    return lv * v
 
 
 COUNT = {"front runner": "101", "pace chaser": "102", "late surger": "103", "end closer": "104",
