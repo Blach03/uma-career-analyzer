@@ -21,11 +21,12 @@ W przyszłych turach symulator gra strategią z `data/policy.json` (dobraną prz
 ## Co jest szacunkiem (`data/odds.json`, + zliczenia z Twoich karier)
 | Zdarzenie | Przyjęte | Źródło |
 |---|---|---|
-| Event po treningu z Progenitors and Guides | 45% × (1 + niebieska%) | [kamigame](https://kamigame.jp/umamusume/page/198822727266626511.html) 18/40; [umareference](https://www.umareference.com/guide/percentages-of-events) 40% |
+| Event po treningu z Progenitors and Guides | baza ok. 39% × (1 + niebieska%), czyli 39 / 47 / 49 / 51 / 52 / 53% przy niebieskiej 0–5 | [uma.guide](https://uma.guide/guides/grand-masters) ok. 40% (ok. 50% przy Lv2-4), umasim 40%, [kamigame](https://kamigame.jp/umamusume/page/198822727266626511.html) 18/40 (inna karta grupowa, URA); Twoje kariery: 109/240 = 45% średnio |
 | Ten event włącza Pure Passion | zawsze, gdy wyjścia są odblokowane | umasim; w Twojej karierze 3/3 |
 | Ten event tuż po użyciu niebieskiej albo w Pure Passion | 100% | [GameTora](https://gametora.com/umamusume/grand-masters), kamigame, dane bazy gry |
-| Odblokowanie wyjść (też włącza Pure Passion) | ok. 5% na turę poniżej 60 bondu, ok. 24% od 60 | relacja gracza, mała próba |
-| Długość Pure Passion | najczęściej 3 tury razem z turą zdobycia, do 6 | [umasim](https://github.com/mee1080/umasim), 5/5 w Twojej karierze |
+| Odblokowanie wyjść (też włącza Pure Passion) | na turę: 2,8% przy bondzie < 40, 4,5% przy 40–59, 16,8% od 60 | [uma.guide](https://uma.guide/guides/grand-masters) 4 / 7 / 23%; Twoje kariery 1/54, 3/90, 10/74 |
+| Długość Pure Passion | min. 2 tury po turze zdobycia, rzadko ponad 5 | [uma.guide](https://uma.guide/guides/grand-masters) i 99 przypadków z Twoich karier |
+| Karta bogini nieobecna na treningach | 21,5% tur, w Pure Passion 10% | [uma.guide](https://uma.guide/guides/grand-masters) 20 / 10%; Twoje kariery 165/760 i 29/289 |
 | Podwójny token: odpoczynek / wyjście / wyścig | 20% | umasim, zgodne z Twoimi danymi |
 | Podwójny token: friendship na Wit | 45% | umasim |
 | Typ tokenu | 80% staty tego treningu lub SP | umasim, zgodne z danymi |
@@ -38,7 +39,7 @@ W przyszłych turach symulator gra strategią z `data/policy.json` (dobraną prz
 | Posiłek z ryzykiem Slow Metabolism | 25% na status | **zgadnięte**, brak źródła |
 | Inne eventy z kilkoma wynikami | po równo | założenie |
 
-Im więcej karier w `career_data`, tym dokładniejsze szanse: zliczane są automatycznie.
+Im więcej karier w `career_data`, tym dokładniejsze szanse: zliczane są automatycznie. Liczby z internetu wchodzą z wagą 40–100 obserwacji (`a` + `b` w `data/odds.json`), reszta to Twoje kariery, więc z czasem przeważa Twój wynik. uma.guide nie podaje próby ani metody.
 
 ## Sprawdzenie
 - 98 symulowanych karier, te same losy: gra według rankingu dała średnio **+418 ±108** oceny więcej niż sama strategia bazowa. To test wewnątrz modelu, nie w prawdziwej grze.

@@ -364,7 +364,7 @@ def begin(env, s, t, R):
         s["sp"] += q[4]
     if env.g is not None:
         b = s["bond"][:, env.g]
-        m = s["met"] & ~s["unl"] & (R["ev"][:, 9] < np.where(b >= 60, o["unlock_high"], o["unlock_low"])) & (t not in env.mand) & (not sm)
+        m = s["met"] & ~s["unl"] & (R["ev"][:, 9] < np.where(b >= 60, o["unlock_60"], np.where(b >= 40, o["unlock_40"], o["unlock_0"]))) & (t not in env.mand) & (not sm)
         if m.any():
             add_all(env, s, 5 * d.eveff[env.g], m)
             s["sp"] += m * 11
@@ -406,6 +406,9 @@ def begin(env, s, t, R):
         s["pos"][:] = 5
     else:
         s["pos"] = (R["pos"][:, :, None] > d.place[None]).sum(2)
+        if env.g is not None:                                     # karta bogini: w Pure Passion rzadziej nieobecna
+            here = 1 - np.where(s["pas"] > 0, env.o["absent_pp"], env.o["absent"])
+            s["pos"][:, env.g] = np.minimum(5, np.where(R["pos"][:, env.g] < here, R["pos"][:, env.g] / here * 5, 5).astype(int))
     if env.g is not None and t < 3:
         s["pos"][:, env.g] = 5
     if env.ult:

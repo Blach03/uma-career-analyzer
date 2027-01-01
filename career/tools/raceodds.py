@@ -78,7 +78,7 @@ def time_of(cid, S, da, sa, sy, ya, mood=2):
 def update(cars):
     """Dopisuje do data/rivals.json stawki z wyścigów zapisanych w karierach (tylko nowe)."""
     f = ROOT / "data" / "rivals.json"
-    D = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    D = load.read_json(f, {})
     n0 = len(D)
     for car in cars:
         for n, _, d in car.snaps:
@@ -92,7 +92,7 @@ def update(cars):
             D[key] = {"t": n, "g": p["grade"], "h": [[q["speed"], q["stamina"], q["pow"], q["guts"], q["wiz"], q["proper_" + DT[m["dt"]]], q[g], q["running_style"],
                                                       q["proper_" + STN[q["running_style"]]], q["motivation"] - 3] for q in i["race_horse_data"] if not q["viewer_id"]]}
     if len(D) > n0:
-        f.write_text(json.dumps(D, separators=(",", ":")), encoding="utf-8")
+        load.save_json(f, D)
     return len(D) - n0
 
 
@@ -115,7 +115,7 @@ def check(car):
 @functools.lru_cache(None)
 def fields():
     """Zapisane stawki i siła rywali: log(średnia statystyk) = a + b·tura + c·(ranga niższa niż G1)."""
-    D = [x for x in json.loads((ROOT / "data" / "rivals.json").read_text(encoding="utf-8")).values()]
+    D = [x for x in load.read_json(ROOT / "data" / "rivals.json", {}).values()]
     y = np.log([np.mean([h[:5] for h in x["h"]]) for x in D])
     X = np.array([[1, x["t"], min(x["t"], 30), x["g"] != 100] for x in D], float)
     b = np.linalg.solve(X.T @ X + np.diag([0, 0, 0, .3]), X.T @ y)

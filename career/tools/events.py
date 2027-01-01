@@ -91,7 +91,7 @@ def _key(t):
 
 @functools.lru_cache(None)
 def catalog():
-    return json.loads(CAT.read_text(encoding="utf-8")) if CAT.exists() else {"karty": {}, "kon": {}, "raffle": [0, 0, 0, 0], "kariery": []}
+    return load.read_json(CAT, {"karty": {}, "kon": {}, "raffle": [0, 0, 0, 0], "kariery": []})
 
 
 def in_deck(car, e):
@@ -146,7 +146,7 @@ def update(cars):
             for x in evs.values():
                 if x.get("_kol") and not x["nr"]:
                     x["nr"] = collections.Counter(x["_kol"]).most_common(1)[0][0]
-        CAT.write_text(json.dumps(C, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        load.save_json(CAT, C)
     return new
 
 

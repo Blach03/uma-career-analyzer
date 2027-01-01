@@ -18,6 +18,32 @@ def db():
     return _db
 
 
+def read_json(f, default):
+    """Plik danych, który program sam dopisuje; gdy jest uszkodzony (np. po zaniku zasilania), bierze poprzednią wersję."""
+    for p in (f, f.with_name(f.name + ".bak")):
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):
+            pass
+    return default
+
+
+def save_json(f, data):
+    """Zapis odporny na nagłe wyłączenie: najpierw cały nowy plik trafia na dysk, dopiero potem zastępuje stary."""
+    new = f.with_name(f"{f.name}.{os.getpid()}.tmp")
+    with open(new, "w", encoding="utf-8") as h:
+        h.write(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        h.flush()
+        os.fsync(h.fileno())
+    try:
+        old = f.read_bytes()
+        json.loads(old)
+        f.with_name(f.name + ".bak").write_bytes(old)
+    except (FileNotFoundError, ValueError):
+        pass                                                # nie ma starej wersji albo jest uszkodzona: kopii nie nadpisuj
+    os.replace(new, f)
+
+
 STATS = ("speed", "stamina", "power", "guts", "wit")
 PL = {"speed": "Speed", "stamina": "Stamina", "power": "Power", "guts": "Guts", "wit": "Wit", "sp": "SP"}
 TT = {1: "speed", 2: "stamina", 3: "power", 4: "guts", 5: "wit", 30: "sp", 10: "energy"}
@@ -46,14 +72,22 @@ class Turn:
     pass
 
 
+def _file(f):
+    """Plik zapisu z umadump; None, gdy to same zera (skutek nagłego wyłączenia komputera w trakcie zapisu)."""
+    b = Path(f).read_bytes()
+    return None if b[:1] == b"\0" else json.loads(b.decode("utf-8"))
+
+
 def _read(path):
     p = Path(path)
     snaps, events, log, vet, man = [], None, None, None, {}
     if p.is_dir():
         for f in sorted(glob.glob(str(p / "turns" / "turn_*.json"))):
             t, r = os.path.basename(f)[5:-5].split("_")
-            snaps.append((int(t), int(r), json.load(open(f, encoding="utf-8"))))
-        g = lambda n: json.load(open(p / n, encoding="utf-8")) if (p / n).exists() else None
+            d = _file(f)
+            if d is not None:
+                snaps.append((int(t), int(r), d))
+        g = lambda n: _file(p / n) if (p / n).exists() else None
         events, log, vet, man = g("events.json"), g("log.json"), g("veteran.json"), g("manifest.json") or {}
     else:
         op = gzip.open if p.suffix == ".gz" else open

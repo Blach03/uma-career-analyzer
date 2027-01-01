@@ -37,13 +37,17 @@ def observe(car):
             continue
         st = gstate(T.dec, g)
         nx = car.turns.get(t + 1)
+        if not T.forced:
+            c["absent_pp" if st["passion"] else "absent"][any(g in (o.partners or []) for o in T.options if o.kind == "train")] += 1
         if T.kind == "train" and T.chosen and g in T.chosen.partners and st["met"] and not st["passion"] and T.used != "B":
             hit = any("Change of Pace with the Goddesses" in e["title"] for e in T.ev)
             c["goddess_event"][not hit] += 1
+            c["_god_w"][0] += 1 + sim.BLUE[T.levels["B"]] / 100         # niebieska podnosi szansę, więc taka próba liczy się mocniej
         if nx is not None and nx.dec is not None and t + 1 not in sim.SUMMER and not nx.forced:
             s2 = gstate(nx.dec, g)
             if s2["met"] and not st["unlocked"]:
-                c["unlock_high" if nx.bond.get(g, 0) >= 60 else "unlock_low"][not s2["unlocked"]] += 1
+                b = nx.bond.get(g, 0)
+                c["unlock_60" if b >= 60 else "unlock_40" if b >= 40 else "unlock_0"][not s2["unlocked"]] += 1
     if g is not None:
         run = None
         for t, T in car.turns.items():
@@ -92,7 +96,8 @@ def odds():
     for k, v in o.items():
         if isinstance(v, dict) and "a" in v:
             x = tot[k]
-            out[k] = (v["a"] + x[0]) / (v["a"] + v["b"] + sum(x))
+            n = tot["_god_w"][0] if k == "goddess_event" else sum(x)    # baza bez bonusu niebieskiej (dolicza go sim.event_p)
+            out[k] = (v["a"] + x[0]) / (v["a"] + v["b"] + n)
         else:
             out[k] = v
     w = np.array([o["passion_len"][str(k)] + pl[k] for k in (3, 4, 5, 6)], float)
