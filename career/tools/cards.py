@@ -23,6 +23,9 @@ TE = np.array([0, 5, 8, 11, 13, 15], float)      # % treningu za poziom bogini
 EDISC = np.array([0, 10, 15, 18, 20, 23], float)
 BLUE = np.array([0, 20, 25, 30, 33, 35], float)  # hinty i eventy po treningu, %
 YEV = np.array([0, 10, 15, 20, 23, 25], float)   # siła eventów kart, %
+# staty z hintu według typu karty: [Speed, Stamina, Power, Guts, Wit, SP]; identyczne we wszystkich zapisach
+HINT_ST = np.array([[6, 0, 2, 0, 0, 0], [0, 6, 0, 2, 0, 0], [0, 2, 6, 0, 0, 0], [1, 0, 1, 6, 0, 0], [0, 0, 0, 0, 6, 5]], float)
+HINT_X2 = {30019}                                 # [Urara's Day Off!] Haru Urara: przy niebieskiej podwójnie (13 na 13 razy)
 YCH = np.array([0, 20, 40, 60, 80, 90], float)   # częstość eventów kart, %
 STATBON = {3: 0, 4: 1, 5: 2, 6: 3, 7: 4, 30: 5}
 
@@ -79,6 +82,8 @@ class Deck:
         self.race_bonus = float(two(15).sum())
         self.fan_bonus = float(two(16).sum())
         self.hintlv = two(17)
+        self.hst = np.array([HINT_ST[self.type[i]] if self.kind[i] == 1 and 0 <= self.type[i] < 5 else np.zeros(6) for i in N])
+        self.hst_blue = self.hst * np.array([2 if c in HINT_X2 else 1 for c, _ in cards])[:, None]
         self.hintp = np.array([(.025 + .05 * (100 + g(i, 18)) * (100 + self.u[i].get(18, 0)) / 1e4) if self.kind[i] == 1 else 0 for i in N])
         self.spec = np.array([100 * (100 + g(i, 19)) * (100 + self.u[i].get(19, 0)) / 1e4 if self.kind[i] == 1 else 100 for i in N])
         self.evrec = np.array([(100 + g(i, 25)) * (100 + self.u[i].get(25, 0)) / 1e4 for i in N])

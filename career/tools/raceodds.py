@@ -12,6 +12,7 @@ import load, race
 from load import ROOT, db
 
 BONUS = 400                    # ukryta premia w karierze
+SKILL = .35                    # s na km: przewaga konia gracza, głównie ze skilli; z 198 wyścigów (wygrane 97%, bez poprawki model dawał 80%), najlepiej pasuje .45, tu ostrożniej
 SD = .21                       # s na km: rozrzut prawdziwych czasów wokół modelu
 SOFF = np.array([0, -.30, -.08, .06, .07])     # s na km: poprawka na styl (Front, Pace, Late, End) z prawdziwych czasów 308 rywali
 KEY = ("speed", "stamina", "power", "guts", "wit")
@@ -173,7 +174,7 @@ class Race:
 
     def at(self, S, mood):
         """Dystrybuanta miejsca [M, n] przy statystykach S [M,5] i mood 1-5."""
-        t = time_of(self.cid, S, self.da, self.sa, self.sy, self.ya, np.asarray(mood) - 3)
+        t = time_of(self.cid, S, self.da, self.sa, self.sy, self.ya, np.asarray(mood) - 3) - SKILL * self.D / 1000
         i = np.clip(np.rint((t - self.lo) / (self.hi - self.lo) * (GRID - 1)), 0, GRID - 1).astype(int)
         return self.cdf[i]
 

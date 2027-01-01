@@ -27,7 +27,7 @@ for m_ in MAIN:
         p_[k_] = (.85 / 4 if k_ in ins else .15 / 2) if len(m_) == 3 else (.8 / 3 if k_ in ins else .2 / 3)
     TYPE_CDF.append(np.cumsum(p_ / p_.sum()))
 TYPE_CDF = np.array(TYPE_CDF)
-GOALS_STAT, GOAL_SP = 3, {100: 45, 200: 35, 300: 35}
+GOALS_STAT, GOAL_SP = 3, {900: 30, 100: 45, 200: 35, 300: 35}
 DEAD_COST = 20000.0                                      # dla strategii: koszt zakończenia kariery przez brak fanów
 INF_E, INF_P = 20, .85                                   # infirmary: energia i szansa wyleczenia
 # level ulta (tylko tryb oceny): eventy Valentine's Day, Fan Fest, Holiday Season; Fan Fest wymaga też bondu z Akikawą
@@ -143,6 +143,19 @@ def add_random(env, s, u, amount, k=1):
     add_stats(env, s, (r < np.asarray(k).reshape(-1, 1)) * np.asarray(amount, float).reshape(-1, 1))
 
 
+HINT_LV, BLUE_LV = .96, .89                                   # część poziomów hintu, która się nie marnuje (skill już na maksimum)
+
+
+def blue_hints(d, h, F):
+    """Hinty przy użytej niebieskiej, h [M, karta, placówka]: każda karta daje skill i statystyki, każda podbita statystyka
+    dostaje jeszcze raz swój bonus z planszy, a karta 20 SP (wzór zgadza się co do punktu z zapisami).
+    Zwraca statystyki i SP [M, placówka, 6] oraz poziomy hintów [M, placówka]."""
+    st = h.transpose(0, 2, 1) @ d.hst_blue
+    st = st + (st > 0) * F[:, None, :6]
+    st[:, :, 5] += 20 * (h * (d.hst[:, :5].sum(1) > 0)[None, :, None]).sum(1)
+    return st, (h * np.minimum(5, 1 + d.hintlv)[None, :, None]).sum(1) * BLUE_LV
+
+
 def energy(s, v):
     s["E"] = np.clip(s["E"] + v, 0, s["mE"])
 
@@ -154,7 +167,7 @@ POW_LOW, POW_MID, POW_TOP = 8.0, .5, 1201                 # poniżej celu Power;
 WIT_A, WIT_B, WIT_MAX = 3.0, .06, 400
 SP_A, SP_B, SP_MAX = .5, .015, 400
 PROJ_SD = 60.0                                            # niepewność prognozy końcowej statystyki
-SP_TURN, SP_END = 2.7, 50                                 # drobne SP, których symulator nie rozpisuje (eventy kart, Fan Letter, po finale); z 6 zapisanych karier
+SP_TURN, SP_END = 2.7, 50                                 # wyrównanie prognozy: gracz zbiera o ok. 290 SP więcej niż ta strategia; przy tych samych wyborach gra tych 2,7 nie daje
 
 
 def ramp(d, a, b, top):
@@ -566,8 +579,10 @@ def evaluate(env, s, t, act):
     bv = (onf * inc[:, :, None]).sum(1) * p["bond"] * left
     h = (s["hintc"] | (blue[:, None] & nrm[None])) & (s["pos"] < 5)
     nh = (onf * h[:, :, None]).sum(1)
-    hv = np.where(blue[:, None], nh * 1.3 + (nh > 0) * 2, (nh > 0) * 2.0) * p["hint"]
-    hv = hv + np.where(blue[:, None], nh * (20 * sr[:, None] + 8 * 4.6), 0)
+    hv = (nh > 0) * 2.0 * p["hint"]
+    if blue.any():
+        st, lvs = blue_hints(d, h[:, :, None] * onf, s["F"])
+        hv = np.where(blue[:, None], lvs * env.hint + (st[:, :, :5] * ws[:, None]).sum(2) + st[:, :, 5] * sr[:, None], hv)
     v = val + bv + hv
     col, typ, cnt = s["oc"], s["ot"], s["ok"].copy()
     if not s["known"]:
@@ -739,16 +754,13 @@ def step(env, s, t, a, act, P, R, gsel=None, evcol=None):
     h = np.where(blue[:, None], h, one)
     s["bond"] = np.minimum(100, s["bond"] + h * (5 + ch))
     lv = 1 + d.hintlv[first]
-    isl = R["hint2"][:, 0] < (.8 if t < 50 else .6)
-    s["hv"] += (nh > 0) * isl * np.minimum(5, lv) * .8 + np.where(blue, np.maximum(0, nh - 1) * .35 * 2.5, 0)
+    isl = R["hint2"][:, 0] < (.8 if t < 25 else .7)               # skill albo same statystyki; 175 hintów z zapisów
+    st, lvs = blue_hints(d, h[:, :, None].astype(float), s["F"])
+    s["hv"] += np.where(blue, lvs[:, 0], (nh > 0) * isl * np.minimum(5, lv) * HINT_LV)
     s["hc"] += h * np.where(blue, True, isl)[:, None]             # hinty na skille z każdej karty (dla komendy `talia`)
-    hs = np.zeros((M, 5))
-    for i in env.norm:
-        if d.type[i] >= 0:
-            x = h[:, i] * np.where(blue, 9, np.where(isl, 0, 6))
-            hs[:, d.type[i]] += x
-    add_stats(env, s, hs)
-    s["sp"] += np.where(blue, nh * 20 + (nh > 0) * s["F"][:, 5], (nh > 0) * ~isl * 5)
+    hs = np.where(blue[:, None], st[:, 0], (h @ d.hst) * ~isl[:, None])
+    add_stats(env, s, hs[:, :5])
+    s["sp"] += hs[:, 5]
     s["k_hint"] += nh > 0
     # odpoczynek i wyjścia
     sm = t in SUMMER
@@ -799,7 +811,10 @@ def step(env, s, t, a, act, P, R, gsel=None, evcol=None):
                 s["k_sec"] += ok
                 s["k_cure"] += ok & cu
                 s["k_secr"] += ok & (act == 0)
-            add_all(env, s, np.floor(np.floor(st * env.rb) * red35))
+            if env.mand[t] == 900:                                       # debiut: 3 losowe statystyki zamiast wszystkich
+                add_random(env, s, R["any"], np.floor(np.floor(st * env.rb) * red35), 3)
+            else:
+                add_all(env, s, np.floor(np.floor(st * env.rb) * red35))
             s["sp"] += np.floor(np.floor(sp * env.rb) * red35)
         s["races"] += 1
     else:

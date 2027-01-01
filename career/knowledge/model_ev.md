@@ -32,6 +32,7 @@ W przyszłych turach symulator gra strategią z `data/policy.json` (dobraną prz
 | Typ tokenu | 80% staty tego treningu lub SP | umasim, zgodne z danymi |
 | Poziom placówki | 5 pkt za trening, 3 za fragment, 20 za wyścig roku, próg co 30 | umasim; pojedyncze awanse mylą się o turę |
 | Hint | 2,5% + 5% × bonusy karty, na kartę | umasim |
+| Hint: skill czy same statystyki | 80% skill do T24, potem 70% | 175 hintów z Twoich karier |
 | Odpoczynek 70 / 50 / 30 | 25 / 62,5 / 12,5% | umareference, GameWith |
 | Eventy kart | konkretne eventy kart z talii, najwyżej 30% na turę, im mniej ich zostało, tym rzadziej; latem 0 | dopasowane do 12 karier: do T15 średnio 1,67 eventu z mood w górę w grze, 1,73 w modelu |
 | Raffle (T49, po ruchu) | 17% / 29% / 42% / 12% (≥20 energii 88%, mood w górę 46%) | [Famitsu](https://www.famitsu.com/news/202106/01222293.html), 138 losowań + 12 z zapisów |
@@ -69,10 +70,12 @@ Każdy level ulta to +170 oceny (120 przy koniu poniżej 3★). Trzy eventy mog�
 - Cele „N wyścigów danej rangi” (Oguri Cap, Smart Falcon, Agnes Digital, Tamamo Cross, Matikanetannhauser, Twin Turbo) **nie są liczone**; pod fanami jest wtedy linia „UWAGA”.
 - **Miejsce w wyścigu** (`tools/raceodds.py`): czas biegu ze statystyk, stylu i aptitude (dystans, nawierzchnia, styl) kontra rywale. Rywale pochodzą z wyścigów zapisanych w karierach (`data/rivals.json`), skalowani do tury i rangi.
 - Gra dodaje w karierze ukryte **+400 do każdej statystyki** wszystkim koniom. Sprawdzone na 308 prawdziwych czasach rywali: bez premii błąd 2,4 s/km, z premią 0,0 ±0,2 s/km.
+- **Przewaga konia gracza** (`SKILL` 0,35 s/km, głównie skille, których rywale prawie nie mają): w 198 zapisanych wyścigach wygrane 97%, bez poprawki model dawał 80%. Najlepiej pasuje 0,45 (95%: 0,30–0,55), przyjęte ostrożniej; na karierach spoza dopasowania średnia szansa 96,5%.
+- **Hinty przy niebieskiej** (`blue_hints`): każda zwykła karta na treningu daje swój hint z pełnym poziomem i swoje statystyki (Speed 6+2 Power, Stamina 6+2 Guts, Power 6+2 Stamina, Guts 6+1 Speed+1 Power, Wit 6+5 SP; Haru Urara SSR podwójnie) oraz 20 SP, a każda podbita statystyka dostaje jeszcze raz swój bonus z tokenów na planszy. Wzór zgadza się z zapisami; wcześniej model zaniżał jedno użycie o ok. 3 poziomy hintu i 13 statystyk.
 - Fani = wartość z bazy za dane miejsce × premia kart × 1,06 za zwycięstwo (w zapisach 1,06–1,12).
 - Nagrody za 1. miejsce są sprawdzone. Za miejsca 2–5 i dalsze to szacunki z wiki (np. G1 6,5 / 4 punktu, −20 / −25 energii).
 - Nieudany wyścig z celu można powtórzyć do 3 razy (`CLOCKS` w `sim.py`), opcjonalnego model nie powtarza.
-- Brak zapisanych stawek G3/OP: przyjęta siła jak w G2, więc szanse w nich są raczej zaniżone. Jak dotąd wszystkie zapisane wyścigi były wygrane, więc szans przy porażkach nie dało się sprawdzić.
+- Brak zapisanych stawek G3/OP: przyjęta siła jak w G2, więc szanse w nich są raczej zaniżone. Porażek jest w zapisach tylko kilka (6 na ok. 200), więc niskich szans nie da się dokładnie sprawdzić.
 
 ## Eventy z wyborem (`--event`, `tools/events.py`)
 - Nagrody każdego wyboru są w zapisie gry, zanim klikniesz. Każdy możliwy wynik jest dopisywany do stanu, a reszta kariery rozgrywana na tych samych losach. Gdy gra zna tylko listę wyników bez szans, szanse są z tabeli wyżej; program podaje wtedy próg opłacalności.
@@ -112,6 +115,6 @@ Wynik przyszłości = ocena + cele, liczone na końcowych statystykach:
 - SP (cel 3300, `--sp`): kolejny brakujący punkt kosztuje 0,5 + 0,015 × brak (najwyżej 6,5). Razem: brak 50 = 44, 100 = 125, 200 = 400, 400 = 1400. Powyżej celu 0. Liczą się SP zdobyte w całej karierze: posiadane + wydane na skille.
 - Każde SP (i hint) jest dodatkowo warte ×2 (`--waga-sp`). Kalibracja symulatorem PvP na 4 zapisanych koniach: 1 SP pod koniec budżetu daje tyle co 0,8 / 2,3 / 2,4 / 4,1 × jego wartość w ocenie (duży rozrzut, symulator nie widzi rywali).
 - Siła kary za SP to kompromis: przy 2–4 razy mocniejszej średnie SP rośnie o 60–120, ale strategia biegnie 8–24 wyścigi opcjonalne i traci 50–300 Speed.
-- Prognoza SP (w obu trybach) zawiera dodatek 2,7 na turę i 50 po finale (`SP_TURN`, `SP_END`): eventy kart, Fan Letter, Director's Appraisal itd., których symulator nie rozpisuje. Dopasowane do 6 zapisanych karier (bez dodatku model zaniżał SP o 60–467, średnio 260); po dodaniu pojedyncza kariera odbiega typowo o ok. ±140.
+- Prognoza SP (w obu trybach) zawiera dodatek 2,7 na turę i 50 po finale (`SP_TURN`, `SP_END`). Przy tych samych wyborach gra tych 2,7 nie daje (sprawdzone tura po turze na 15 karierach): dodatek wyrównuje to, że gracz zbiera o ok. 290 SP więcej niż uproszczona strategia symulatora. Jest taki sam dla każdej opcji, więc nie zmienia rankingu w trybie oceny.
 Strategia w losowanych przyszłościach waży Staminę, Power, Wit i SP według prognozy końca (obecny stan + typowy dalszy przyrost), więc odpuszcza, gdy cel jest bezpieczny.
 Sprawdzone (przed dodaniem celów Wit i SP) na 800 karierach od T4 dla każdego przypadku (talia Agnes Tachyon / Daiichi Ruby, cel 900): Stamina co najmniej 850 w 99% / 94%. Strategia bez trybu kończyła na 674 / 497.
